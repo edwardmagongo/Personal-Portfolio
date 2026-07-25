@@ -3,6 +3,7 @@ import { gsap } from 'gsap';
 import { AnimatePresence, motion } from 'framer-motion';
 import HlsVideo from '../components/HlsVideo';
 import Navbar from '../../components/Navbar';
+import NameRevealCanvas from '../components/NameRevealCanvas';
 import { PROFILE } from '../data/profile';
 import { EASE } from '../../lib/motion';
 
@@ -78,6 +79,7 @@ export default function Hero({ started }: HeroProps) {
           >
             {PROFILE.name}
           </h1>
+          <NameRevealCanvas sourceRef={nameRef} text={PROFILE.name} />
         </div>
 
         <p className="blur-in text-sm md:text-base text-muted mb-2">
