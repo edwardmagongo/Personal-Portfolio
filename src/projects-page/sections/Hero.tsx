@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import HlsVideo from '../components/HlsVideo';
 import Navbar from '../../components/Navbar';
 import NameRevealCanvas from '../components/NameRevealCanvas';
+import HeroCursorDot from '../components/HeroCursorDot';
 import { PROFILE } from '../data/profile';
 import { EASE } from '../../lib/motion';
 
@@ -58,7 +59,7 @@ export default function Hero({ started }: HeroProps) {
   }, [started]);
 
   return (
-    <section id="hero" ref={rootRef} className="relative h-screen flex flex-col font-body">
+    <section id="hero" ref={rootRef} className="relative h-screen flex flex-col font-body hero-cursor-none">
       <div className="absolute inset-0 overflow-hidden">
         <HlsVideo />
         <div className="absolute inset-0 bg-black/20" />
@@ -66,6 +67,7 @@ export default function Hero({ started }: HeroProps) {
       </div>
 
       <Navbar />
+      <HeroCursorDot heroRef={rootRef} nameRef={nameRef} />
 
       <div className="relative z-10 flex-1 flex flex-col items-center justify-center text-center px-6">
         <div className="text-xs text-muted uppercase tracking-[0.3em] mb-8 blur-in">
