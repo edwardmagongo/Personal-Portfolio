@@ -15,6 +15,7 @@ interface HeroProps {
 export default function Hero({ started }: HeroProps) {
   const [roleIndex, setRoleIndex] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
+  const nameRef = useRef<HTMLHeadingElement>(null);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
 
   useEffect(() => {
@@ -70,9 +71,14 @@ export default function Hero({ started }: HeroProps) {
           {PROFILE.eyebrow}
         </div>
 
-        <h1 className="name-reveal text-6xl md:text-8xl lg:text-9xl font-display italic leading-[0.9] tracking-tight text-text-primary mb-6">
-          {PROFILE.name}
-        </h1>
+        <div className="name-reveal relative inline-block mb-6">
+          <h1
+            ref={nameRef}
+            className="text-6xl md:text-8xl lg:text-9xl font-display italic leading-[0.9] tracking-tight text-text-primary"
+          >
+            {PROFILE.name}
+          </h1>
+        </div>
 
         <p className="blur-in text-sm md:text-base text-muted mb-2">
           A{' '}
