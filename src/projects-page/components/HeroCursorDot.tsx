@@ -52,6 +52,7 @@ function setupCursorDot(
   let targetDiameter = IDLE_DIAMETER;
   let diameter = IDLE_DIAMETER;
   let visible = false;
+  let overName = false;
   let rafId = 0;
 
   function handleMove(e: MouseEvent) {
@@ -63,7 +64,10 @@ function setupCursorDot(
       e.clientY <= heroRect.bottom;
 
     visible = inside;
-    if (!inside) return;
+    if (!inside) {
+      overName = false;
+      return;
+    }
 
     targetX = e.clientX;
     targetY = e.clientY;
@@ -71,12 +75,14 @@ function setupCursorDot(
     const nameEl = nameRef.current;
     if (nameEl) {
       const nameRect = nameEl.getBoundingClientRect();
-      const overName =
+      overName =
         e.clientX >= nameRect.left &&
         e.clientX <= nameRect.right &&
         e.clientY >= nameRect.top &&
         e.clientY <= nameRect.bottom;
       targetDiameter = overName ? getSpotlightRadius(nameEl) * 2 : IDLE_DIAMETER;
+    } else {
+      overName = false;
     }
   }
 
@@ -85,7 +91,7 @@ function setupCursorDot(
     y += (targetY - y) * LERP_FACTOR;
     diameter += (targetDiameter - diameter) * LERP_FACTOR;
 
-    dot.style.opacity = visible ? '1' : '0';
+    dot.style.opacity = visible && !overName ? '1' : '0';
     dot.style.width = `${diameter}px`;
     dot.style.height = `${diameter}px`;
     dot.style.transform = `translate(${x - diameter / 2}px, ${y - diameter / 2}px)`;
