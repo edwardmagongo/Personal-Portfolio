@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import type { RefObject } from 'react';
 import { getSpotlightRadius, resolveColorToken } from '../lib/cursorReveal';
 
-const RADIUS_EASE_FACTOR = 0.18;
+const RADIUS_EASE_FACTOR = 0.08;
 const POSITION_EASE_FACTOR = 0.12;
 
 interface NameRevealCanvasProps {
