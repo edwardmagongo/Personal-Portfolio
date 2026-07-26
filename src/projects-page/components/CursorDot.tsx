@@ -58,23 +58,26 @@ function setupCursorDot(
       y = targetY;
       primed = true;
     }
+  }
 
+  function updateOverName() {
     const nameEl = nameRef.current;
-    if (nameEl) {
-      const nameRect = nameEl.getBoundingClientRect();
-      overName =
-        e.clientX >= nameRect.left &&
-        e.clientX <= nameRect.right &&
-        e.clientY >= nameRect.top &&
-        e.clientY <= nameRect.bottom;
-    } else {
+    if (!nameEl) {
       overName = false;
+      return;
     }
+    const nameRect = nameEl.getBoundingClientRect();
+    overName =
+      targetX >= nameRect.left &&
+      targetX <= nameRect.right &&
+      targetY >= nameRect.top &&
+      targetY <= nameRect.bottom;
   }
 
   function tick() {
     x += (targetX - x) * LERP_FACTOR;
     y += (targetY - y) * LERP_FACTOR;
+    updateOverName();
 
     dot.style.opacity = !overName ? '1' : '0';
     dot.style.transform = `translate(${x - IDLE_DIAMETER / 2}px, ${y - IDLE_DIAMETER / 2}px)`;
