@@ -6,6 +6,7 @@ import { getSpotlightRadius, resolveColorToken } from '../lib/cursorReveal';
 const RADIUS_GROW_EASE_FACTOR = 0.08;
 const RADIUS_SHRINK_EASE_FACTOR = 0.035;
 const POSITION_EASE_FACTOR = 0.12;
+const MIN_VISIBLE_RADIUS_RATIO = 0.15;
 
 interface NameRevealCanvasProps {
   sourceRef: RefObject<HTMLHeadingElement>;
@@ -150,6 +151,15 @@ function setupNameReveal(source: HTMLHeadingElement, canvas: HTMLCanvasElement, 
     const targetRadius = pointer.has ? radius : 0;
     const radiusEaseFactor = pointer.has ? RADIUS_GROW_EASE_FACTOR : RADIUS_SHRINK_EASE_FACTOR;
     displayRadius += (targetRadius - displayRadius) * radiusEaseFactor;
+
+    // The shrink above is an asymptotic ease — left alone it drags out an
+    // imperceptibly slow tail where a small "leftover dot" lingers at the
+    // exit point for a couple of seconds before finally reaching zero. Once
+    // it's shrunk below a small, barely-visible size, snap the rest of the
+    // way to zero instead of letting it hang around.
+    if (!pointer.has && displayRadius < radius * MIN_VISIBLE_RADIUS_RATIO) {
+      displayRadius = 0;
+    }
 
     // Ease the drawn position toward the real cursor too, at the same speed
     // CursorDot trails at — otherwise the dot hiding and the reveal taking

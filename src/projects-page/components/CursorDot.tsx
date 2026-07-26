@@ -30,6 +30,7 @@ export default function CursorDot({ nameRef }: CursorDotProps) {
         backgroundColor: 'hsl(var(--text))',
         width: IDLE_DIAMETER,
         height: IDLE_DIAMETER,
+        transition: 'opacity 220ms ease-out',
       }}
     />
   );
