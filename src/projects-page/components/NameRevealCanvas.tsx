@@ -3,7 +3,8 @@ import { useEffect, useRef } from 'react';
 import type { RefObject } from 'react';
 import { getSpotlightRadius, resolveColorToken } from '../lib/cursorReveal';
 
-const RADIUS_EASE_FACTOR = 0.08;
+const RADIUS_GROW_EASE_FACTOR = 0.08;
+const RADIUS_SHRINK_EASE_FACTOR = 0.035;
 const POSITION_EASE_FACTOR = 0.12;
 
 interface NameRevealCanvasProps {
@@ -143,9 +144,12 @@ function setupNameReveal(source: HTMLHeadingElement, canvas: HTMLCanvasElement, 
 
     // Ease the disc's radius toward its target (full size while hovering,
     // zero once not) instead of snapping instantly, so entering/leaving the
-    // heading reads as a smooth grow/shrink rather than a hard pop.
+    // heading reads as a smooth grow/shrink rather than a hard pop. Shrink
+    // eases slower than grow — leaving reads as a lingering fade rather
+    // than mirroring the entrance at the same speed.
     const targetRadius = pointer.has ? radius : 0;
-    displayRadius += (targetRadius - displayRadius) * RADIUS_EASE_FACTOR;
+    const radiusEaseFactor = pointer.has ? RADIUS_GROW_EASE_FACTOR : RADIUS_SHRINK_EASE_FACTOR;
+    displayRadius += (targetRadius - displayRadius) * radiusEaseFactor;
 
     // Ease the drawn position toward the real cursor too, at the same speed
     // CursorDot trails at — otherwise the dot hiding and the reveal taking
