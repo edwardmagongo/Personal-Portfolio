@@ -4,6 +4,7 @@ import type { RefObject } from 'react';
 import { getSpotlightRadius, resolveColorToken } from '../lib/cursorReveal';
 
 const RADIUS_EASE_FACTOR = 0.18;
+const POSITION_EASE_FACTOR = 0.12;
 
 interface NameRevealCanvasProps {
   sourceRef: RefObject<HTMLHeadingElement>;
@@ -48,6 +49,9 @@ function setupNameReveal(source: HTMLHeadingElement, canvas: HTMLCanvasElement, 
   let height = 0;
   let radius = 0;
   let displayRadius = 0;
+  let displayX = 0;
+  let displayY = 0;
+  let hasDisplayPos = false;
   let pad = 0;
   let rafId = 0;
   let running = false;
@@ -143,9 +147,30 @@ function setupNameReveal(source: HTMLHeadingElement, canvas: HTMLCanvasElement, 
     const targetRadius = pointer.has ? radius : 0;
     displayRadius += (targetRadius - displayRadius) * RADIUS_EASE_FACTOR;
 
+    // Ease the drawn position toward the real cursor too, at the same speed
+    // CursorDot trails at — otherwise the dot hiding and the reveal taking
+    // over reads as an instant snap-forward, since the dot lags behind the
+    // real cursor but the reveal was drawing at the raw, unlagged position.
+    // Snap to the entry point the moment the cursor arrives (no lag on
+    // entry itself, so there's no long chase-from-nowhere), then ease
+    // continuously while hovering, and reset on exit so the next entry
+    // starts fresh rather than resuming from a stale position.
+    if (pointer.has) {
+      if (!hasDisplayPos) {
+        displayX = pointer.x;
+        displayY = pointer.y;
+        hasDisplayPos = true;
+      } else {
+        displayX += (pointer.x - displayX) * POSITION_EASE_FACTOR;
+        displayY += (pointer.y - displayY) * POSITION_EASE_FACTOR;
+      }
+    } else {
+      hasDisplayPos = false;
+    }
+
     trailCtx.clearRect(0, 0, width, height);
     if (displayRadius > 0.5) {
-      stampDab(pointer.x + pad, pointer.y + pad, displayRadius);
+      stampDab(displayX + pad, displayY + pad, displayRadius);
     }
 
     ctx.clearRect(0, 0, width, height);
