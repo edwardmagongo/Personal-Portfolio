@@ -48,8 +48,6 @@ function setupCursorDot(
   let targetY = 0;
   let x = 0;
   let y = 0;
-  let targetDiameter = IDLE_DIAMETER;
-  let diameter = IDLE_DIAMETER;
   let visible = false;
   let overName = false;
   let rafId = 0;
@@ -79,22 +77,17 @@ function setupCursorDot(
         e.clientX <= nameRect.right &&
         e.clientY >= nameRect.top &&
         e.clientY <= nameRect.bottom;
-      targetDiameter = overName ? IDLE_DIAMETER : IDLE_DIAMETER;
     } else {
       overName = false;
-      targetDiameter = IDLE_DIAMETER;
     }
   }
 
   function tick() {
     x += (targetX - x) * LERP_FACTOR;
     y += (targetY - y) * LERP_FACTOR;
-    diameter += (targetDiameter - diameter) * LERP_FACTOR;
 
     dot.style.opacity = visible && !overName ? '1' : '0';
-    dot.style.width = `${diameter}px`;
-    dot.style.height = `${diameter}px`;
-    dot.style.transform = `translate(${x - diameter / 2}px, ${y - diameter / 2}px)`;
+    dot.style.transform = `translate(${x - IDLE_DIAMETER / 2}px, ${y - IDLE_DIAMETER / 2}px)`;
 
     rafId = requestAnimationFrame(tick);
   }
