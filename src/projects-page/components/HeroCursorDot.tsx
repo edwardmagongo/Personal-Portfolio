@@ -1,7 +1,6 @@
 // src/projects-page/components/HeroCursorDot.tsx
 import { useEffect, useRef } from 'react';
 import type { RefObject } from 'react';
-import { getSpotlightRadius } from '../lib/cursorReveal';
 
 interface HeroCursorDotProps {
   heroRef: RefObject<HTMLDivElement>;
@@ -80,9 +79,10 @@ function setupCursorDot(
         e.clientX <= nameRect.right &&
         e.clientY >= nameRect.top &&
         e.clientY <= nameRect.bottom;
-      targetDiameter = overName ? getSpotlightRadius(nameEl) * 2 : IDLE_DIAMETER;
+      targetDiameter = overName ? IDLE_DIAMETER : IDLE_DIAMETER;
     } else {
       overName = false;
+      targetDiameter = IDLE_DIAMETER;
     }
   }
 
