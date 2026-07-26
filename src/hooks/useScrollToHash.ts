@@ -9,23 +9,32 @@ export function useScrollToHash() {
   const location = useLocation();
 
   useEffect(() => {
-    let frame: number;
-
-    if (location.hash) {
-      const id = location.hash.slice(1);
-      frame = requestAnimationFrame(() => {
-        const el = document.getElementById(id);
+    function scrollToTarget() {
+      const lenis = getLenis();
+      if (location.hash) {
+        const el = document.getElementById(location.hash.slice(1));
         if (!el) return;
-        const lenis = getLenis();
         if (lenis) lenis.scrollTo(el, { offset: NAV_OFFSET });
         else el.scrollIntoView({ behavior: 'smooth' });
-      });
-    } else {
-      const lenis = getLenis();
-      if (lenis) lenis.scrollTo(0);
-      else window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (lenis) {
+        lenis.scrollTo(0);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     }
 
-    return () => cancelAnimationFrame(frame);
+    const frame = requestAnimationFrame(scrollToTarget);
+
+    // Re-mounting HomePage (e.g. navigating back from a sub-page) replays
+    // its loading-screen intro and Hero's entrance timeline, both of which
+    // can interrupt an in-flight Lenis scroll started right on mount. That
+    // sequence finishes around ~2.6s, so this retry re-asserts the target
+    // once it's done — a no-op if the first attempt already landed.
+    const retry = setTimeout(scrollToTarget, 2900);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(retry);
+    };
   }, [location.pathname, location.hash]);
 }

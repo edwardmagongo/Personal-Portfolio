@@ -15,6 +15,15 @@ export default function LoadingScreen({ onComplete }: LoadingScreenProps) {
   const [wordIndex, setWordIndex] = useState(0);
 
   useEffect(() => {
+    // GSAP tweens the counter directly, bypassing MotionConfig — so reduced
+    // motion needs its own check here rather than skipping the animated
+    // count-up (and the artificial delay it exists to create).
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setCount(100);
+      onComplete();
+      return;
+    }
+
     let timeout: ReturnType<typeof setTimeout> | undefined;
     const proxy = { value: 0 };
 

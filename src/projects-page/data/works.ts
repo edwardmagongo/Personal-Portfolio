@@ -1,4 +1,4 @@
-import Website1 from '../../assets/works/Website1.png';
+import DiscernMatch1 from '../../assets/works/DiscernMatch1.jpg';
 import QIANets1 from '../../assets/works/QIANets1.jpg';
 import Medvice2 from '../../assets/works/Medvice2.jpg';
 import QIANets4 from '../../assets/works/QIANets4.jpg';
@@ -8,20 +8,23 @@ export interface Work {
   image: string;
   span: string;
   aspect: string;
+  url?: string;
 }
 
 export const WORKS: Work[] = [
   {
     title: 'Discern Match',
-    image: Website1,
+    image: DiscernMatch1,
     span: 'md:col-span-7',
     aspect: 'aspect-[16/10]',
+    url: 'https://discernmatch.com',
   },
   {
     title: 'QIANets',
     image: QIANets1,
     span: 'md:col-span-5',
     aspect: 'aspect-[4/5]',
+    url: 'https://neurips.cc/virtual/2024/98205',
   },
   {
     title: 'Medvice',

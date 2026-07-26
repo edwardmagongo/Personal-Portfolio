@@ -42,46 +42,54 @@ export default function SelectedWorks() {
         </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-6">
-          {WORKS.map((work) => (
-            <motion.div key={work.title} {...fadeUp} className={work.span}>
-              <div
-                className={`group relative ${work.aspect} bg-surface border border-stroke rounded-3xl overflow-hidden`}
-              >
-                <img
-                  src={work.image}
-                  alt={work.title}
-                  loading="lazy"
-                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-[400ms] ease-out group-hover:scale-105"
-                />
-                <div
-                  className="absolute inset-0 opacity-20 mix-blend-multiply"
-                  style={{
-                    backgroundImage:
-                      'radial-gradient(circle, #000 1px, transparent 1px)',
-                    backgroundSize: '4px 4px',
-                  }}
-                />
-                {/* Pre-blurred image layer instead of animated backdrop-blur:
-                    the blur rasterizes once, so the hover fade is compositor-only. */}
-                <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-[400ms] ease-out flex items-center justify-center">
+          {WORKS.map((work) => {
+            const CardTag = work.url ? 'a' : 'div';
+            const linkProps = work.url
+              ? { href: work.url, target: '_blank', rel: 'noopener noreferrer' }
+              : {};
+
+            return (
+              <motion.div key={work.title} {...fadeUp} className={work.span}>
+                <CardTag
+                  {...linkProps}
+                  className={`group relative block ${work.aspect} bg-surface border border-stroke rounded-3xl overflow-hidden`}
+                >
                   <img
                     src={work.image}
-                    alt=""
-                    aria-hidden
+                    alt={work.title}
                     loading="lazy"
-                    className="absolute inset-0 w-full h-full object-cover blur-2xl scale-110"
+                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-[400ms] ease-out group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-bg/60" />
-                  <span className="relative rounded-full p-[2px]">
-                    <span className="absolute inset-0 rounded-full accent-gradient animate-gradient-shift motion-reduce:animate-none" style={{ backgroundSize: '200% 200%' }} />
-                    <span className="relative flex items-center gap-2 bg-white text-bg rounded-full text-sm px-5 py-2.5">
-                      View — <span className="font-display italic">{work.title}</span>
+                  <div
+                    className="absolute inset-0 opacity-20 mix-blend-multiply"
+                    style={{
+                      backgroundImage:
+                        'radial-gradient(circle, #000 1px, transparent 1px)',
+                      backgroundSize: '4px 4px',
+                    }}
+                  />
+                  {/* Pre-blurred image layer instead of animated backdrop-blur:
+                      the blur rasterizes once, so the hover fade is compositor-only. */}
+                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-[400ms] ease-out flex items-center justify-center">
+                    <img
+                      src={work.image}
+                      alt=""
+                      aria-hidden
+                      loading="lazy"
+                      className="absolute inset-0 w-full h-full object-cover blur-2xl scale-110"
+                    />
+                    <div className="absolute inset-0 bg-bg/60" />
+                    <span className="relative rounded-full p-[2px]">
+                      <span className="absolute inset-0 rounded-full accent-gradient animate-gradient-shift motion-reduce:animate-none" style={{ backgroundSize: '200% 200%' }} />
+                      <span className="relative flex items-center gap-2 bg-white text-bg rounded-full text-sm px-5 py-2.5">
+                        View — <span className="font-display italic">{work.title}</span>
+                      </span>
                     </span>
-                  </span>
-                </div>
-              </div>
-            </motion.div>
-          ))}
+                  </div>
+                </CardTag>
+              </motion.div>
+            );
+          })}
         </div>
       </div>
     </section>

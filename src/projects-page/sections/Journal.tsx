@@ -1,10 +1,13 @@
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import { JOURNAL_ENTRIES } from '../data/journal';
 import { fadeUp } from '../../lib/motion';
 
+const MotionLink = motion.create(Link);
+
 export default function Journal() {
   return (
-    <section className="bg-bg py-16 md:py-24 font-body">
+    <section id="journal" className="bg-bg py-16 md:py-24 font-body">
       <div className="max-w-[1200px] mx-auto px-6 md:px-10 lg:px-16">
         <motion.div {...fadeUp} className="flex items-end justify-between mb-10 md:mb-14">
           <div>
@@ -41,11 +44,9 @@ export default function Journal() {
 
         <div className="flex flex-col gap-4">
           {JOURNAL_ENTRIES.map((entry) => (
-            <motion.a
-              key={entry.title}
-              href="https://github.com/edwardmagongo"
-              target="_blank"
-              rel="noopener noreferrer"
+            <MotionLink
+              key={entry.slug}
+              to={`/journal/${entry.slug}`}
               {...fadeUp}
               className="flex items-center gap-6 p-4 bg-surface/30 hover:bg-surface border border-stroke rounded-[40px] sm:rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
             >
@@ -64,7 +65,7 @@ export default function Journal() {
                 <span>{entry.readTime}</span>
                 <span>{entry.date}</span>
               </div>
-            </motion.a>
+            </MotionLink>
           ))}
         </div>
       </div>
