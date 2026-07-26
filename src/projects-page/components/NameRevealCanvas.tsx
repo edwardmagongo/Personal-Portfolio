@@ -3,6 +3,8 @@ import { useEffect, useRef } from 'react';
 import type { RefObject } from 'react';
 import { getSpotlightRadius, resolveColorToken } from '../lib/cursorReveal';
 
+const RADIUS_EASE_FACTOR = 0.18;
+
 interface NameRevealCanvasProps {
   sourceRef: RefObject<HTMLHeadingElement>;
   text: string;
@@ -45,6 +47,7 @@ function setupNameReveal(source: HTMLHeadingElement, canvas: HTMLCanvasElement, 
   let width = 0;
   let height = 0;
   let radius = 0;
+  let displayRadius = 0;
   let pad = 0;
   let rafId = 0;
   let running = false;
@@ -106,10 +109,10 @@ function setupNameReveal(source: HTMLHeadingElement, canvas: HTMLCanvasElement, 
     renderOnce();
   }
 
-  function stampDab(x: number, y: number) {
+  function stampDab(x: number, y: number, r: number) {
     trailCtx.fillStyle = 'rgba(255,255,255,1)';
     trailCtx.beginPath();
-    trailCtx.arc(x, y, radius, 0, Math.PI * 2);
+    trailCtx.arc(x, y, r, 0, Math.PI * 2);
     trailCtx.fill();
   }
 
@@ -134,9 +137,15 @@ function setupNameReveal(source: HTMLHeadingElement, canvas: HTMLCanvasElement, 
       pointer.has = false;
     }
 
+    // Ease the disc's radius toward its target (full size while hovering,
+    // zero once not) instead of snapping instantly, so entering/leaving the
+    // heading reads as a smooth grow/shrink rather than a hard pop.
+    const targetRadius = pointer.has ? radius : 0;
+    displayRadius += (targetRadius - displayRadius) * RADIUS_EASE_FACTOR;
+
     trailCtx.clearRect(0, 0, width, height);
-    if (pointer.has) {
-      stampDab(pointer.x + pad, pointer.y + pad);
+    if (displayRadius > 0.5) {
+      stampDab(pointer.x + pad, pointer.y + pad, displayRadius);
     }
 
     ctx.clearRect(0, 0, width, height);
@@ -149,7 +158,7 @@ function setupNameReveal(source: HTMLHeadingElement, canvas: HTMLCanvasElement, 
 
   function renderFrame() {
     renderOnce();
-    if (pointer.has) {
+    if (pointer.has || displayRadius > 0.5) {
       rafId = requestAnimationFrame(renderFrame);
     } else {
       running = false;
