@@ -26,7 +26,7 @@ export default function NameRevealCanvas({ sourceRef, text }: NameRevealCanvasPr
     <canvas
       ref={canvasRef}
       aria-hidden
-      className="pointer-events-none absolute inset-0 block h-full w-full"
+      className="pointer-events-none absolute block"
     />
   );
 }
@@ -43,9 +43,12 @@ function setupNameReveal(source: HTMLHeadingElement, canvas: HTMLCanvasElement, 
   if (!ctx || !trailCtx || !revealCtx) return;
 
   const dpr = Math.max(1, window.devicePixelRatio || 1);
+  let rectWidth = 0;
+  let rectHeight = 0;
   let width = 0;
   let height = 0;
   let radius = 0;
+  let pad = 0;
   let rafId = 0;
   let disposed = false;
 
@@ -69,17 +72,29 @@ function setupNameReveal(source: HTMLHeadingElement, canvas: HTMLCanvasElement, 
       (revealCtx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing =
         style.letterSpacing;
     }
-    revealCtx.textBaseline = 'middle';
+    revealCtx.textBaseline = 'alphabetic';
     revealCtx.textAlign = 'center';
+    const metrics = revealCtx.measureText(text);
+    const textBlockHeight = metrics.fontBoundingBoxAscent + metrics.fontBoundingBoxDescent;
+    const baselineY = (height - textBlockHeight) / 2 + metrics.fontBoundingBoxAscent;
     revealCtx.fillStyle = resolveColorToken('--bg');
-    revealCtx.fillText(text, width / 2, height / 2);
+    revealCtx.fillText(text, width / 2, baselineY);
   }
 
   function measure() {
     const rect = source.getBoundingClientRect();
-    width = rect.width;
-    height = rect.height;
+    rectWidth = rect.width;
+    rectHeight = rect.height;
     radius = getSpotlightRadius(source);
+    pad = radius;
+
+    width = rectWidth + pad * 2;
+    height = rectHeight + pad * 2;
+
+    canvas.style.left = `${-pad}px`;
+    canvas.style.top = `${-pad}px`;
+    canvas.style.width = `${width}px`;
+    canvas.style.height = `${height}px`;
 
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
@@ -108,12 +123,12 @@ function setupNameReveal(source: HTMLHeadingElement, canvas: HTMLCanvasElement, 
     const spacing = radius * SPACING_RATIO;
 
     if (dist < spacing) {
-      stampDab(pointer.x, pointer.y);
+      stampDab(pointer.x + pad, pointer.y + pad);
     } else {
       const steps = Math.ceil(dist / spacing);
       for (let i = 1; i <= steps; i++) {
         const t = i / steps;
-        stampDab(prevPaint.x + dx * t, prevPaint.y + dy * t);
+        stampDab(prevPaint.x + dx * t + pad, prevPaint.y + dy * t + pad);
       }
     }
     prevPaint.x = pointer.x;
@@ -145,7 +160,7 @@ function setupNameReveal(source: HTMLHeadingElement, canvas: HTMLCanvasElement, 
     const rect = source.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
-    const inside = x >= 0 && x <= rect.width && y >= 0 && y <= rect.height;
+    const inside = x >= 0 && x <= rectWidth && y >= 0 && y <= rectHeight;
 
     if (!inside) {
       pointer.has = false;
