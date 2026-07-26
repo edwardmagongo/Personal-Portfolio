@@ -31,9 +31,6 @@ export default function NameRevealCanvas({ sourceRef, text }: NameRevealCanvasPr
   );
 }
 
-const FADE_ALPHA = 0.04;
-const SPACING_RATIO = 1 / 3;
-
 function setupNameReveal(source: HTMLHeadingElement, canvas: HTMLCanvasElement, text: string) {
   const ctx = canvas.getContext('2d')!;
   const trailLayer = document.createElement('canvas');
@@ -50,10 +47,13 @@ function setupNameReveal(source: HTMLHeadingElement, canvas: HTMLCanvasElement, 
   let radius = 0;
   let pad = 0;
   let rafId = 0;
+  let running = false;
   let disposed = false;
 
   const pointer = { x: 0, y: 0, has: false };
-  const prevPaint = { x: 0, y: 0 };
+  let lastClientX = 0;
+  let lastClientY = 0;
+  let hasClientPos = false;
 
   function sizeLayer(layer: HTMLCanvasElement, layerCtx: CanvasRenderingContext2D) {
     layer.width = Math.round(width * dpr);
@@ -102,49 +102,42 @@ function setupNameReveal(source: HTMLHeadingElement, canvas: HTMLCanvasElement, 
 
     sizeLayer(trailLayer, trailCtx);
     sizeLayer(revealLayer, revealCtx);
-    trailCtx.clearRect(0, 0, width, height);
     drawReveal();
-    pointer.has = false;
+    renderOnce();
   }
 
   function stampDab(x: number, y: number) {
-    trailCtx.globalCompositeOperation = 'source-over';
     trailCtx.fillStyle = 'rgba(255,255,255,1)';
     trailCtx.beginPath();
     trailCtx.arc(x, y, radius, 0, Math.PI * 2);
     trailCtx.fill();
   }
 
-  function paintStroke() {
-    if (!pointer.has) return;
-    const dx = pointer.x - prevPaint.x;
-    const dy = pointer.y - prevPaint.y;
-    const dist = Math.sqrt(dx * dx + dy * dy);
-    const spacing = radius * SPACING_RATIO;
-
-    if (dist < spacing) {
-      stampDab(pointer.x + pad, pointer.y + pad);
-    } else {
-      const steps = Math.ceil(dist / spacing);
-      for (let i = 1; i <= steps; i++) {
-        const t = i / steps;
-        stampDab(prevPaint.x + dx * t + pad, prevPaint.y + dy * t + pad);
+  function renderOnce() {
+    // Re-derive pointer position from the last known raw client coords and a
+    // fresh rect every call, rather than trusting a cached element-relative
+    // position — this is what keeps the reveal correct across scroll (Lenis
+    // doesn't fire native scroll events, so there's nothing else to hook)
+    // and lets the loop self-idle: once this resolves to "not over the
+    // heading", the caller stops scheduling further frames.
+    if (hasClientPos) {
+      const rect = source.getBoundingClientRect();
+      const x = lastClientX - rect.left;
+      const y = lastClientY - rect.top;
+      const inside = x >= 0 && x <= rectWidth && y >= 0 && y <= rectHeight;
+      pointer.has = inside;
+      if (inside) {
+        pointer.x = x;
+        pointer.y = y;
       }
+    } else {
+      pointer.has = false;
     }
-    prevPaint.x = pointer.x;
-    prevPaint.y = pointer.y;
-  }
 
-  function fadeTrail() {
-    trailCtx.globalCompositeOperation = 'destination-out';
-    trailCtx.fillStyle = `rgba(0,0,0,${FADE_ALPHA})`;
-    trailCtx.fillRect(0, 0, width, height);
-    trailCtx.globalCompositeOperation = 'source-over';
-  }
-
-  function renderFrame() {
-    fadeTrail();
-    paintStroke();
+    trailCtx.clearRect(0, 0, width, height);
+    if (pointer.has) {
+      stampDab(pointer.x + pad, pointer.y + pad);
+    }
 
     ctx.clearRect(0, 0, width, height);
     ctx.globalCompositeOperation = 'source-over';
@@ -152,27 +145,33 @@ function setupNameReveal(source: HTMLHeadingElement, canvas: HTMLCanvasElement, 
     ctx.globalCompositeOperation = 'destination-in';
     ctx.drawImage(trailLayer, 0, 0, width, height);
     ctx.globalCompositeOperation = 'source-over';
+  }
 
+  function renderFrame() {
+    renderOnce();
+    if (pointer.has) {
+      rafId = requestAnimationFrame(renderFrame);
+    } else {
+      running = false;
+    }
+  }
+
+  function ensureRunning() {
+    if (running) return;
+    running = true;
     rafId = requestAnimationFrame(renderFrame);
   }
 
   function handleMove(e: MouseEvent) {
-    const rect = source.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const inside = x >= 0 && x <= rectWidth && y >= 0 && y <= rectHeight;
+    lastClientX = e.clientX;
+    lastClientY = e.clientY;
+    hasClientPos = true;
+    ensureRunning();
+  }
 
-    if (!inside) {
-      pointer.has = false;
-      return;
-    }
-    if (!pointer.has) {
-      prevPaint.x = x;
-      prevPaint.y = y;
-    }
-    pointer.x = x;
-    pointer.y = y;
-    pointer.has = true;
+  function handleLeave() {
+    hasClientPos = false;
+    ensureRunning();
   }
 
   function handleResize() {
@@ -184,13 +183,16 @@ function setupNameReveal(source: HTMLHeadingElement, canvas: HTMLCanvasElement, 
     measure();
     window.addEventListener('mousemove', handleMove, { passive: true });
     window.addEventListener('resize', handleResize);
-    rafId = requestAnimationFrame(renderFrame);
+    document.addEventListener('mouseleave', handleLeave);
+    window.addEventListener('blur', handleLeave);
   });
 
   return () => {
     disposed = true;
     window.removeEventListener('mousemove', handleMove);
     window.removeEventListener('resize', handleResize);
+    document.removeEventListener('mouseleave', handleLeave);
+    window.removeEventListener('blur', handleLeave);
     cancelAnimationFrame(rafId);
   };
 }
