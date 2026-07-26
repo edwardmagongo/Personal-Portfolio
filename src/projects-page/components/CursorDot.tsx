@@ -1,27 +1,25 @@
-// src/projects-page/components/HeroCursorDot.tsx
+// src/projects-page/components/CursorDot.tsx
 import { useEffect, useRef } from 'react';
 import type { RefObject } from 'react';
 
-interface HeroCursorDotProps {
-  heroRef: RefObject<HTMLDivElement>;
+interface CursorDotProps {
   nameRef: RefObject<HTMLHeadingElement>;
 }
 
 const IDLE_DIAMETER = 12;
 
-export default function HeroCursorDot({ heroRef, nameRef }: HeroCursorDotProps) {
+export default function CursorDot({ nameRef }: CursorDotProps) {
   const dotRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const hero = heroRef.current;
     const dot = dotRef.current;
-    if (!hero || !dot) return;
+    if (!dot) return;
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
 
-    return setupCursorDot(hero, nameRef, dot);
-  }, [heroRef, nameRef]);
+    return setupCursorDot(nameRef, dot);
+  }, [nameRef]);
 
   return (
     <div
@@ -40,7 +38,6 @@ export default function HeroCursorDot({ heroRef, nameRef }: HeroCursorDotProps) 
 const LERP_FACTOR = 0.25;
 
 function setupCursorDot(
-  hero: HTMLDivElement,
   nameRef: RefObject<HTMLHeadingElement>,
   dot: HTMLDivElement
 ) {
@@ -48,26 +45,19 @@ function setupCursorDot(
   let targetY = 0;
   let x = 0;
   let y = 0;
-  let visible = false;
   let overName = false;
+  let primed = false;
   let rafId = 0;
 
   function handleMove(e: MouseEvent) {
-    const heroRect = hero.getBoundingClientRect();
-    const inside =
-      e.clientX >= heroRect.left &&
-      e.clientX <= heroRect.right &&
-      e.clientY >= heroRect.top &&
-      e.clientY <= heroRect.bottom;
-
-    visible = inside;
-    if (!inside) {
-      overName = false;
-      return;
-    }
-
     targetX = e.clientX;
     targetY = e.clientY;
+
+    if (!primed) {
+      x = targetX;
+      y = targetY;
+      primed = true;
+    }
 
     const nameEl = nameRef.current;
     if (nameEl) {
@@ -86,7 +76,7 @@ function setupCursorDot(
     x += (targetX - x) * LERP_FACTOR;
     y += (targetY - y) * LERP_FACTOR;
 
-    dot.style.opacity = visible && !overName ? '1' : '0';
+    dot.style.opacity = !overName ? '1' : '0';
     dot.style.transform = `translate(${x - IDLE_DIAMETER / 2}px, ${y - IDLE_DIAMETER / 2}px)`;
 
     rafId = requestAnimationFrame(tick);

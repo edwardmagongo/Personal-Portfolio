@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import type { RefObject } from 'react';
 import { gsap } from 'gsap';
 import { AnimatePresence, motion } from 'framer-motion';
 import HlsVideo from '../components/HlsVideo';
 import Navbar from '../../components/Navbar';
 import NameRevealCanvas from '../components/NameRevealCanvas';
-import HeroCursorDot from '../components/HeroCursorDot';
 import { PROFILE } from '../data/profile';
 import { EASE } from '../../lib/motion';
 
@@ -12,12 +12,12 @@ interface HeroProps {
   /** Flips true when the loading screen starts its exit; the entrance
    *  timeline overlaps the curtain lift instead of playing hidden. */
   started: boolean;
+  nameRef: RefObject<HTMLHeadingElement>;
 }
 
-export default function Hero({ started }: HeroProps) {
+export default function Hero({ started, nameRef }: HeroProps) {
   const [roleIndex, setRoleIndex] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
-  const nameRef = useRef<HTMLHeadingElement>(null);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
 
   useEffect(() => {
@@ -59,7 +59,7 @@ export default function Hero({ started }: HeroProps) {
   }, [started]);
 
   return (
-    <section id="hero" ref={rootRef} className="relative h-screen flex flex-col font-body hero-cursor-none">
+    <section id="hero" ref={rootRef} className="relative h-screen flex flex-col font-body">
       <div className="absolute inset-0 overflow-hidden">
         <HlsVideo />
         <div className="absolute inset-0 bg-black/20" />
@@ -67,7 +67,6 @@ export default function Hero({ started }: HeroProps) {
       </div>
 
       <Navbar />
-      <HeroCursorDot heroRef={rootRef} nameRef={nameRef} />
 
       <div className="relative z-10 flex-1 flex flex-col items-center justify-center text-center px-6">
         <div className="text-xs text-muted uppercase tracking-[0.3em] mb-8 blur-in">

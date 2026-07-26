@@ -42,11 +42,11 @@ html.lenis body {
   overflow: hidden;
 }
 
-/* Hides the native pointer only inside Hero, only when HeroCursorDot is
-   actually active (fine pointer, motion not reduced) — otherwise visitors
+/* Hides the native pointer site-wide when CursorDot is active
+   (fine pointer, motion not reduced) — otherwise visitors
    without a custom-cursor-capable setup would lose their cursor entirely. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .hero-cursor-none {
+  body {
     cursor: none;
   }
 }
