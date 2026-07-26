@@ -1,0 +1,198 @@
+// src/projects-page/components/NameRevealCanvas.tsx
+import { useEffect, useRef } from 'react';
+import type { RefObject } from 'react';
+import { getSpotlightRadius, resolveColorToken } from '../lib/cursorReveal';
+
+interface NameRevealCanvasProps {
+  sourceRef: RefObject<HTMLHeadingElement>;
+  text: string;
+}
+
+export default function NameRevealCanvas({ sourceRef, text }: NameRevealCanvasProps) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const source = sourceRef.current;
+    const canvas = canvasRef.current;
+    if (!source || !canvas) return;
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+
+    return setupNameReveal(source, canvas, text);
+  }, [sourceRef, text]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden
+      className="pointer-events-none absolute block"
+    />
+  );
+}
+
+function setupNameReveal(source: HTMLHeadingElement, canvas: HTMLCanvasElement, text: string) {
+  const ctx = canvas.getContext('2d')!;
+  const trailLayer = document.createElement('canvas');
+  const trailCtx = trailLayer.getContext('2d')!;
+  const revealLayer = document.createElement('canvas');
+  const revealCtx = revealLayer.getContext('2d')!;
+  if (!ctx || !trailCtx || !revealCtx) return;
+
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  let rectWidth = 0;
+  let rectHeight = 0;
+  let width = 0;
+  let height = 0;
+  let radius = 0;
+  let pad = 0;
+  let rafId = 0;
+  let running = false;
+  let disposed = false;
+
+  const pointer = { x: 0, y: 0, has: false };
+  let lastClientX = 0;
+  let lastClientY = 0;
+  let hasClientPos = false;
+
+  function sizeLayer(layer: HTMLCanvasElement, layerCtx: CanvasRenderingContext2D) {
+    layer.width = Math.round(width * dpr);
+    layer.height = Math.round(height * dpr);
+    layerCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function drawReveal() {
+    revealCtx.clearRect(0, 0, width, height);
+    revealCtx.fillStyle = resolveColorToken('--text');
+    revealCtx.fillRect(0, 0, width, height);
+
+    const style = getComputedStyle(source);
+    revealCtx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize}/${style.lineHeight} ${style.fontFamily}`;
+    if ('letterSpacing' in revealCtx) {
+      (revealCtx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing =
+        style.letterSpacing;
+    }
+    revealCtx.textBaseline = 'alphabetic';
+    revealCtx.textAlign = 'center';
+    const metrics = revealCtx.measureText(text);
+    const textBlockHeight = metrics.fontBoundingBoxAscent + metrics.fontBoundingBoxDescent;
+    const baselineY = (height - textBlockHeight) / 2 + metrics.fontBoundingBoxAscent;
+    revealCtx.fillStyle = resolveColorToken('--bg');
+    revealCtx.fillText(text, width / 2, baselineY);
+  }
+
+  function measure() {
+    const rect = source.getBoundingClientRect();
+    rectWidth = rect.width;
+    rectHeight = rect.height;
+    radius = getSpotlightRadius(source);
+    pad = radius;
+
+    width = rectWidth + pad * 2;
+    height = rectHeight + pad * 2;
+
+    canvas.style.left = `${-pad}px`;
+    canvas.style.top = `${-pad}px`;
+    canvas.style.width = `${width}px`;
+    canvas.style.height = `${height}px`;
+
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    sizeLayer(trailLayer, trailCtx);
+    sizeLayer(revealLayer, revealCtx);
+    drawReveal();
+    renderOnce();
+  }
+
+  function stampDab(x: number, y: number) {
+    trailCtx.fillStyle = 'rgba(255,255,255,1)';
+    trailCtx.beginPath();
+    trailCtx.arc(x, y, radius, 0, Math.PI * 2);
+    trailCtx.fill();
+  }
+
+  function renderOnce() {
+    // Re-derive pointer position from the last known raw client coords and a
+    // fresh rect every call, rather than trusting a cached element-relative
+    // position — this is what keeps the reveal correct across scroll (Lenis
+    // doesn't fire native scroll events, so there's nothing else to hook)
+    // and lets the loop self-idle: once this resolves to "not over the
+    // heading", the caller stops scheduling further frames.
+    if (hasClientPos) {
+      const rect = source.getBoundingClientRect();
+      const x = lastClientX - rect.left;
+      const y = lastClientY - rect.top;
+      const inside = x >= 0 && x <= rectWidth && y >= 0 && y <= rectHeight;
+      pointer.has = inside;
+      if (inside) {
+        pointer.x = x;
+        pointer.y = y;
+      }
+    } else {
+      pointer.has = false;
+    }
+
+    trailCtx.clearRect(0, 0, width, height);
+    if (pointer.has) {
+      stampDab(pointer.x + pad, pointer.y + pad);
+    }
+
+    ctx.clearRect(0, 0, width, height);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.drawImage(revealLayer, 0, 0, width, height);
+    ctx.globalCompositeOperation = 'destination-in';
+    ctx.drawImage(trailLayer, 0, 0, width, height);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  function renderFrame() {
+    renderOnce();
+    if (pointer.has) {
+      rafId = requestAnimationFrame(renderFrame);
+    } else {
+      running = false;
+    }
+  }
+
+  function ensureRunning() {
+    if (running) return;
+    running = true;
+    rafId = requestAnimationFrame(renderFrame);
+  }
+
+  function handleMove(e: MouseEvent) {
+    lastClientX = e.clientX;
+    lastClientY = e.clientY;
+    hasClientPos = true;
+    ensureRunning();
+  }
+
+  function handleLeave() {
+    hasClientPos = false;
+    ensureRunning();
+  }
+
+  function handleResize() {
+    measure();
+  }
+
+  document.fonts.ready.then(() => {
+    if (disposed) return;
+    measure();
+    window.addEventListener('mousemove', handleMove, { passive: true });
+    window.addEventListener('resize', handleResize);
+    document.addEventListener('mouseleave', handleLeave);
+    window.addEventListener('blur', handleLeave);
+  });
+
+  return () => {
+    disposed = true;
+    window.removeEventListener('mousemove', handleMove);
+    window.removeEventListener('resize', handleResize);
+    document.removeEventListener('mouseleave', handleLeave);
+    window.removeEventListener('blur', handleLeave);
+    cancelAnimationFrame(rafId);
+  };
+}

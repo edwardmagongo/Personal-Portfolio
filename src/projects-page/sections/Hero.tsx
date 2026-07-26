@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import type { RefObject } from 'react';
 import { gsap } from 'gsap';
 import { AnimatePresence, motion } from 'framer-motion';
 import HlsVideo from '../components/HlsVideo';
 import Navbar from '../../components/Navbar';
+import NameRevealCanvas from '../components/NameRevealCanvas';
 import { PROFILE } from '../data/profile';
 import { EASE } from '../../lib/motion';
 
@@ -10,9 +12,10 @@ interface HeroProps {
   /** Flips true when the loading screen starts its exit; the entrance
    *  timeline overlaps the curtain lift instead of playing hidden. */
   started: boolean;
+  nameRef: RefObject<HTMLHeadingElement>;
 }
 
-export default function Hero({ started }: HeroProps) {
+export default function Hero({ started, nameRef }: HeroProps) {
   const [roleIndex, setRoleIndex] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
@@ -70,9 +73,15 @@ export default function Hero({ started }: HeroProps) {
           {PROFILE.eyebrow}
         </div>
 
-        <h1 className="name-reveal text-6xl md:text-8xl lg:text-9xl font-display italic leading-[0.9] tracking-tight text-text-primary mb-6">
-          {PROFILE.name}
-        </h1>
+        <div className="name-reveal relative inline-block mb-6">
+          <h1
+            ref={nameRef}
+            className="text-6xl md:text-8xl lg:text-9xl font-display italic leading-[0.9] tracking-tight text-text-primary"
+          >
+            {PROFILE.name}
+          </h1>
+          <NameRevealCanvas sourceRef={nameRef} text={PROFILE.name} />
+        </div>
 
         <p className="blur-in text-sm md:text-base text-muted mb-2">
           A{' '}
