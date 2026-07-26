@@ -41,12 +41,3 @@ html.lenis body {
 .lenis.lenis-stopped {
   overflow: hidden;
 }
-
-/* Hides the native pointer site-wide when CursorDot is active
-   (fine pointer, motion not reduced) — otherwise visitors
-   without a custom-cursor-capable setup would lose their cursor entirely. */
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  body {
-    cursor: none;
-  }
-}

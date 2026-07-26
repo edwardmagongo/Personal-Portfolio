@@ -35,7 +35,7 @@ export default function CursorDot({ nameRef }: CursorDotProps) {
   );
 }
 
-const LERP_FACTOR = 0.25;
+const LERP_FACTOR = 0.12;
 
 function setupCursorDot(
   nameRef: RefObject<HTMLHeadingElement>,
