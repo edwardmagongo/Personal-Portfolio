@@ -1,0 +1,954 @@
+/* Stage section.
+ *
+ * The shader and sparks are a pinned backdrop; the portfolio's Work / Journal
+ * / Explorations / Numbers sections play across it as chapters. The tall
+ * section provides the scroll, a `sticky` stage holds the viewport, and each
+ * chapter is `absolute` inside that stage — so it all releases cleanly into
+ * the contact footer below. */
+
+/* Section height lives here rather than inline so each breakpoint can choose
+   its own. Chapter ranges are proportions of the section, so shortening it on
+   a phone re-times everything automatically. */
+.stage-section {
+  position: relative;
+  background-color: #000000;
+  height: 800vh;
+  height: 800svh;
+}
+
+/* `svh` is the viewport with the mobile URL bar *showing* — the stable
+   minimum. Plain `vh` is the bar-hidden height, so the pinned stage would
+   overhang the screen whenever the bar is visible; `dvh` would resize the
+   canvas continuously as the bar slides. `svh` is the one that holds still. */
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  width: 100%;
+  overflow: hidden;
+}
+
+.stage-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+  outline: none;
+}
+
+/* Zero-size markers parked at each chapter's scroll offset. They give the
+   navbar's hash links and useActiveSection something real to aim at now the
+   three sections no longer occupy their own document space. */
+.stage-anchor {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+/* Hide the native cursor only while the section owns the viewport — and only
+   where a real cursor exists, so touch devices are never left without one. */
+@media (hover: hover) and (pointer: fine) {
+  html.stage-active,
+  html.stage-active * {
+    cursor: none !important;
+  }
+
+  /* The site's own dot cursor would fight the double ring; park it. */
+  html.stage-active [data-cursor-dot] {
+    visibility: hidden;
+  }
+}
+
+/* ---------- Double-ring cursor ---------- */
+.stage-cursor-inner,
+.stage-cursor-outer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.stage-cursor-inner.is-visible,
+.stage-cursor-outer.is-visible {
+  opacity: 1;
+}
+
+.stage-cursor-inner {
+  width: 6px;
+  height: 6px;
+  border: 2px solid rgba(255, 255, 255, 1);
+  z-index: 9999;
+}
+
+.stage-cursor-outer {
+  width: 40px;
+  height: 40px;
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+  z-index: 9998;
+}
+
+/* ---------- Overlay ---------- */
+.stage-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  font-family: 'Outfit', 'Inter', sans-serif;
+  color: #ffffff;
+}
+
+/* ---------- Chapters ---------- */
+/* Stacked at every width: the intro sits above its content rather than beside
+   it. The second row is bounded (`minmax(0, 1fr)`), so the grids inside get a
+   definite height to size against and can never spill past the pinned fold. */
+.stage-chapter {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 32px;
+  /* Right padding clears the chapter rail (label + dash) so content never
+     runs underneath it. Exposed as variables so the contact chapter can pin
+     itself to the same column while positioned absolutely. */
+  --chapter-pad-left: 60px;
+  --chapter-pad-right: 150px;
+  padding: 96px var(--chapter-pad-right) 64px var(--chapter-pad-left);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+.stage-chapter.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.stage-chapter-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  /* Sits at the bottom of its auto row, so the copy always reads as directly
+     introducing the content immediately beneath it. */
+  justify-content: flex-end;
+  min-height: 0;
+}
+
+.stage-chapter-content {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* Items fade up once the title has begun resolving; delays are set inline. */
+.stage-reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.8s cubic-bezier(0.25, 1, 0.5, 1),
+    transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.stage-chapter.is-active .stage-reveal {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.stage-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.stage-eyebrow-rule {
+  width: 32px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.stage-title {
+  font-family: 'Italiana', 'Instrument Serif', serif;
+  /* Capped lower than the old side-by-side layout allowed: stacked, every
+     pixel of title height comes straight out of the content row below. */
+  font-size: clamp(38px, 3.6vw, 60px);
+  line-height: 1.04;
+  font-weight: 400;
+  letter-spacing: 2px;
+  margin-bottom: 14px;
+  color: #fff6ed;
+}
+
+/* Per-letter blur-up. The stagger is set inline per character. */
+.stage-char {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(50px);
+  filter: blur(12px);
+  transition:
+    opacity 0.8s cubic-bezier(0.25, 1, 0.5, 1),
+    transform 0.8s cubic-bezier(0.25, 1, 0.5, 1),
+    filter 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.stage-chapter.is-active .stage-char {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+.stage-desc {
+  font-size: 15px;
+  line-height: 1.7;
+  font-weight: 300;
+  color: #d1d5db;
+  letter-spacing: 0.4px;
+  max-width: 46ch;
+  margin-bottom: 20px;
+  opacity: 0;
+  transform: translateY(30px);
+  transition:
+    opacity 0.8s cubic-bezier(0.25, 1, 0.5, 1),
+    transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+  transition-delay: 0.4s;
+}
+
+.stage-chapter.is-active .stage-desc {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.stage-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 13px;
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease,
+    transform 0.2s ease,
+    opacity 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.stage-cta:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.stage-cta:active {
+  transform: scale(0.97);
+}
+
+.stage-cta:focus-visible,
+.stage-work-card:focus-visible,
+.stage-journal-row:focus-visible,
+.stage-expl-tile:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.6);
+  outline-offset: 3px;
+}
+
+/* ---------- Work: 2×2 project cards ---------- */
+.stage-work-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 18px;
+  width: 100%;
+  height: 100%;
+  max-height: 72vh;
+}
+
+.stage-work-card {
+  position: relative;
+  display: block;
+  height: 100%;
+  min-height: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(10, 10, 10, 0.55);
+  text-decoration: none;
+}
+
+.stage-work-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease-out;
+}
+
+.stage-work-card:hover img {
+  transform: scale(1.05);
+}
+
+.stage-work-veil {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 4, 4, 0.62);
+  opacity: 0;
+  transition: opacity 0.4s ease-out;
+}
+
+.stage-work-card:hover .stage-work-veil {
+  opacity: 1;
+}
+
+.stage-work-pill {
+  background: #ffffff;
+  color: #0a0a0a;
+  border-radius: 999px;
+  padding: 9px 18px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.stage-work-pill em {
+  font-family: 'Instrument Serif', serif;
+  font-style: italic;
+}
+
+/* ---------- Journal: stacked rows ---------- */
+.stage-journal-list {
+  display: flex;
+  flex-direction: column;
+  /* Top-aligned, not centred: the rows are shorter than the content box, and
+     centring split the slack above them — leaving a ~98px gap under the CTA
+     where the work and explorations grids sit at 24px. */
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  max-height: 72vh;
+}
+
+.stage-journal-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 12px 22px 12px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(10, 10, 10, 0.55);
+  backdrop-filter: blur(10px);
+  text-decoration: none;
+  color: #ffffff;
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+.stage-journal-row:hover {
+  background: rgba(24, 24, 24, 0.8);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.stage-journal-row img {
+  display: block;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+}
+
+.stage-journal-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stage-journal-meta {
+  display: flex;
+  gap: 16px;
+  flex: none;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* ---------- Explorations: 3×2 tiles ---------- */
+.stage-expl-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 16px;
+  width: 100%;
+  height: 100%;
+  max-height: 72vh;
+}
+
+.stage-expl-tile {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(10, 10, 10, 0.55);
+  padding: 0;
+}
+
+.stage-expl-tile img {
+  /* `block` matters: as an inline image it carries a baseline descender gap,
+     which pushed each grid row ~14px past its track. */
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease-out;
+}
+
+.stage-expl-tile:hover img {
+  transform: scale(1.06);
+}
+
+/* ---------- Stats: three figures ---------- */
+/* ---------- Contact chapter (closing) ---------- */
+/* Stretches to fill the chapter's content box rather than sitting centred
+   inside it. That box is exactly what the story rail is measured against
+   (`--rail-top` / `--rail-height`), so the contact block spans the same band
+   as the rail: card top meets the first dash, footer bottom the last. */
+.stage-contact {
+  /* Pinned to the rail's own geometry rather than to this chapter's content
+     row. The rail is measured from the *first* chapter's content box, and
+     each chapter's intro is a different height, so staying in flow would
+     leave the card a intro's-worth out of alignment. Containing block is the
+     chapter's padding box, which matches the stage. */
+  position: absolute;
+  top: var(--rail-top, 0px);
+  height: var(--rail-height, auto);
+  left: var(--chapter-pad-left);
+  right: var(--chapter-pad-right);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-height: 0;
+}
+
+.stage-contact-form-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.stage-contact-form {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  background: rgba(10, 10, 10, 0.55);
+  backdrop-filter: blur(6px);
+}
+
+/* The message field is the only direct-child field (name/email live in the
+   row above), so it takes the slack as the card grows. */
+.stage-contact-form > .stage-field {
+  flex: 1;
+  min-height: 0;
+}
+
+.stage-field-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.stage-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.stage-field-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.stage-input {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #ffffff;
+  font-family: 'Outfit', 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 300;
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+
+.stage-input::placeholder {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.stage-input:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.stage-input:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.stage-textarea {
+  flex: 1;
+  resize: none;
+  min-height: 88px;
+}
+
+/* Off-canvas rather than display:none — some bots skip hidden fields. */
+.stage-honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.stage-contact-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+/* Matches the landing page's pill so the two read as one system. */
+.stage-submit {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 24px;
+  border: 0;
+  border-radius: 20px;
+  background: #ffffff;
+  color: #000000;
+  font-family: 'Outfit', 'Inter', sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: transform 0.3s ease, background 0.3s ease, opacity 0.3s ease;
+}
+
+.stage-submit:hover:not(:disabled) {
+  transform: scale(1.05);
+  background: #f0f0f0;
+}
+
+.stage-submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.stage-submit-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border: 1px solid #000000;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.stage-contact-mail {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.55);
+  text-decoration: none;
+  transition: color 0.25s ease;
+}
+
+.stage-contact-mail:hover {
+  color: #ffffff;
+}
+
+.stage-contact-error {
+  font-size: 12px;
+  line-height: 1.6;
+  color: rgba(255, 190, 190, 0.9);
+}
+
+.stage-contact-error a {
+  color: inherit;
+}
+
+.stage-contact-sent {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 32px 24px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  background: rgba(10, 10, 10, 0.55);
+  backdrop-filter: blur(6px);
+}
+
+.stage-contact-sent-title {
+  font-family: 'Italiana', 'Instrument Serif', serif;
+  font-size: clamp(28px, 3vw, 40px);
+  line-height: 1;
+  color: #fff6ed;
+}
+
+.stage-contact-sent-body {
+  font-size: 14px;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.stage-contact-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-top: 16px;
+}
+
+.stage-contact-socials {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.stage-contact-socials a {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.55);
+  text-decoration: none;
+  transition: color 0.25s ease;
+}
+
+.stage-contact-socials a:hover {
+  color: #ffffff;
+}
+
+.stage-contact-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.stage-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.6);
+  animation: stage-status-pulse 2s ease-out infinite;
+}
+
+@keyframes stage-status-pulse {
+  70% {
+    box-shadow: 0 0 0 7px rgba(74, 222, 128, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(74, 222, 128, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-status-dot {
+    animation: none;
+  }
+}
+
+/* ---------- Lightbox ---------- */
+.stage-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  background: rgba(0, 0, 0, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overscroll-behavior: contain;
+}
+
+.stage-lightbox img {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 16px;
+}
+
+/* ---------- Story rail ---------- */
+/* The rail spans the content grid — first card's top edge to the last card's
+   bottom — rather than floating at the viewport's centre. That extent depends
+   on how tall the chapter's intro runs, so it's measured at runtime and handed
+   over as `--rail-top` / `--rail-height`. The centred fallback keeps the rail
+   sensible for the frame before the first measurement lands. */
+.stage-story-rail {
+  position: absolute;
+  top: var(--rail-top, 50%);
+  height: var(--rail-height, auto);
+  /* Dashes sit ~40px from the stage edge, labels running leftwards. The
+     chapters reserve matching right padding so nothing overlaps this. */
+  right: 39px;
+  transform: var(--rail-transform, translateY(-50%));
+  z-index: 11;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  pointer-events: auto;
+  font-family: 'Outfit', 'Inter', sans-serif;
+}
+
+.stage-story-item {
+  /* Equal shares of the rail's height, so the four dashes together span
+     exactly the content grid. */
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-end;
+  gap: 12px;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+}
+
+.stage-story-dash {
+  position: relative;
+  width: 2px;
+  /* Fills its item rather than a fixed 40px. */
+  height: auto;
+  align-self: stretch;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 2px;
+  overflow: hidden;
+  flex: none;
+}
+
+.stage-story-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 0%;
+  background: #ffffff;
+  border-radius: 2px;
+}
+
+.stage-story-label {
+  /* Items stretch now, so the label centres itself against its dash. */
+  align-self: center;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.4);
+  transition: color 0.3s ease;
+}
+
+.stage-story-item:hover .stage-story-label,
+.stage-story-item.is-current .stage-story-label {
+  color: #ffffff;
+}
+
+.stage-story-item:focus-visible {
+  outline: 1px solid rgba(255, 255, 255, 0.6);
+  outline-offset: 6px;
+}
+
+/* ---------- Narrow viewports ----------
+ * The stack is now the base layout, so this only tightens spacing and drops
+ * the work/exploration grids to fewer columns. */
+@media (max-width: 1000px) {
+  .stage-chapter {
+    gap: 24px;
+    /* Labels are hidden at this width, so the rail only needs room for the
+       dashes rather than the full 150px. */
+    --chapter-pad-left: 24px;
+    --chapter-pad-right: 60px;
+    padding: 92px var(--chapter-pad-right) 56px var(--chapter-pad-left);
+  }
+
+  .stage-title {
+    font-size: clamp(34px, 8vw, 56px);
+    margin-bottom: 12px;
+  }
+
+  .stage-desc {
+    font-size: 14px;
+    margin-bottom: 18px;
+  }
+
+  .stage-work-grid,
+  .stage-journal-list,
+  .stage-expl-grid {
+    max-height: none;
+  }
+
+  .stage-expl-grid {
+    gap: 10px;
+  }
+
+  .stage-work-grid {
+    gap: 12px;
+  }
+
+  .stage-contact {
+    gap: 16px;
+  }
+
+  .stage-contact-form {
+    padding: 18px;
+    gap: 12px;
+  }
+
+  .stage-journal-row {
+    padding: 8px 16px 8px 8px;
+    gap: 12px;
+  }
+
+  .stage-journal-row img {
+    width: 40px;
+    height: 40px;
+  }
+
+  .stage-journal-meta {
+    display: none;
+  }
+
+  .stage-story-label {
+    display: none;
+  }
+}
+
+/* ---------- Phones ----------
+ * Two things change here. The section gets much shorter, because 800svh of
+ * pinned scrolling is punishing on a thumb; the chapter ranges are proportional
+ * so everything re-times itself. And the intro is tightened to hand the content
+ * column enough height that the work and exploration grids stop clipping. */
+@media (max-width: 640px) {
+  .stage-section {
+    height: 520vh;
+    height: 520svh;
+  }
+
+  .stage-chapter {
+    gap: 18px;
+    --chapter-pad-left: 20px;
+    --chapter-pad-right: 44px;
+    padding: 76px var(--chapter-pad-right) 40px var(--chapter-pad-left);
+  }
+
+  .stage-eyebrow {
+    margin-bottom: 12px;
+    font-size: 10px;
+    letter-spacing: 0.24em;
+  }
+
+  .stage-title {
+    font-size: clamp(28px, 8.5vw, 38px);
+    margin-bottom: 10px;
+  }
+
+  .stage-desc {
+    font-size: 13px;
+    line-height: 1.55;
+    margin-bottom: 14px;
+  }
+
+  .stage-cta {
+    padding: 9px 16px;
+    font-size: 12px;
+  }
+
+  .stage-work-grid,
+  .stage-expl-grid {
+    gap: 8px;
+  }
+
+  /* Two columns turns these landscape screenshots into portrait crops that
+     slice words in half. One full-width column per project keeps them
+     roughly 2.5:1 — the shape they were captured in. */
+  .stage-work-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Six thumbnails across three columns are ~100px wide — below a comfortable
+     tap target. Two columns trades a little height for usable tiles. */
+  .stage-expl-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stage-work-card,
+  .stage-expl-tile {
+    border-radius: 12px;
+  }
+
+  .stage-work-pill {
+    padding: 7px 13px;
+    font-size: 11px;
+  }
+
+  /* Two inputs side by side leave neither wide enough to read on a phone. */
+  .stage-field-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stage-textarea {
+    min-height: 72px;
+  }
+
+  .stage-contact-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .stage-journal-list {
+    gap: 8px;
+  }
+
+  .stage-journal-title {
+    font-size: 13px;
+  }
+}

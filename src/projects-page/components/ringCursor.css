@@ -1,0 +1,50 @@
+/* Double-ring cursor shared by the landing hero and the rest of the page.
+   Matches the ring the stage section draws for itself, so the handoff
+   between the two is invisible. */
+
+.ring-cursor-inner,
+.ring-cursor-outer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.ring-cursor-inner.is-visible,
+.ring-cursor-outer.is-visible {
+  opacity: 1;
+}
+
+.ring-cursor-inner {
+  width: 6px;
+  height: 6px;
+  border: 2px solid rgba(255, 255, 255, 1);
+  z-index: 9999;
+}
+
+.ring-cursor-outer {
+  width: 40px;
+  height: 40px;
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+  z-index: 9998;
+}
+
+/* Hide the native cursor only while the ring is actually mounted, and only
+   where a real cursor exists, so touch devices are never left without one. */
+@media (hover: hover) and (pointer: fine) {
+  html.ring-cursor-active,
+  html.ring-cursor-active * {
+    cursor: none !important;
+  }
+}
+
+/* The stage section draws its own identical ring while it owns the
+   viewport; park this one so the two can't stack. */
+html.stage-active .ring-cursor-inner,
+html.stage-active .ring-cursor-outer {
+  visibility: hidden;
+}

@@ -12,6 +12,11 @@ dist
 dist-ssr
 *.local
 
+# Local env; commit .env.example instead
+.env
+.env.*
+!.env.example
+
 # Git worktrees
 .worktrees
 

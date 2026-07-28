@@ -2,6 +2,13 @@ import Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
+// Kept deliberately: since Explorations was folded into the stage chapters,
+// nothing in the app creates a ScrollTrigger any more, so this registration and
+// the `scroll` sync below currently have no consumer. Dropping them would trim
+// ~17 kB gzip off the gsap chunk, but it would also mean the next ScrollTrigger
+// animation someone adds silently desyncs from Lenis's smooth scroll — a nasty
+// thing to debug. Remove both only alongside a decision to stop using
+// ScrollTrigger in this project.
 gsap.registerPlugin(ScrollTrigger);
 
 let lenis: Lenis | null = null;

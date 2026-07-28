@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PROFILE } from '../projects-page/data/profile';
 import { useActiveSection } from '../hooks/useActiveSection';
@@ -29,62 +29,56 @@ export default function Navbar() {
   }, []);
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 flex justify-center pt-4 md:pt-6 px-4 font-body">
-      <div
-        className={`inline-flex items-center rounded-full backdrop-blur-md border border-white/10 bg-surface px-2 py-2 transition-shadow ${
-          scrolled ? 'shadow-md shadow-black/10' : ''
-        }`}
-      >
+    // Full-width editorial bar: wordmark left, dotted nav centre, pill right.
+    // A backdrop only once scrolled, so it sits directly on the hero at rest.
+    <nav
+      className={`fixed top-0 left-0 right-0 z-50 font-ui transition-colors duration-300 ${
+        scrolled ? 'bg-bg/70 backdrop-blur-md' : ''
+      }`}
+    >
+      <div className="flex items-center justify-between gap-3 md:gap-4 px-4 sm:px-6 md:px-[60px] py-5">
         <Link
           to="/"
-          className="group relative w-9 h-9 rounded-full p-[1.5px] transition-transform duration-200 hover:scale-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+          className="text-[14px] font-semibold uppercase tracking-[0.35em] text-white whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
         >
-          <span
-            className="absolute inset-0 rounded-full transition-transform duration-300 group-hover:rotate-180"
-            style={{ background: 'linear-gradient(90deg, #89AACC 0%, #4E85BF 100%)' }}
-          />
-          <span className="relative w-full h-full rounded-full bg-bg flex items-center justify-center">
-            <span className="font-display italic text-[13px] text-text-primary">
-              {PROFILE.initials}
-            </span>
-          </span>
+          {PROFILE.initials}
         </Link>
 
-        <div className="w-px h-5 bg-stroke mx-1 hidden sm:block" />
-
-        {NAV_LINKS.map((link) => {
-          const isActive = activeSection === link.section;
-          return (
-            <Link
-              key={link.label}
-              to={link.hash ? `${link.pathname}#${link.hash}` : link.pathname}
-              className={`text-xs sm:text-sm rounded-full px-3 sm:px-4 py-1.5 sm:py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${
-                isActive
-                  ? 'text-text-primary bg-stroke/50'
-                  : 'text-muted hover:text-text-primary hover:bg-stroke/50'
-              }`}
-            >
-              {link.label}
-            </Link>
-          );
-        })}
-
-        <div className="w-px h-5 bg-stroke mx-1" />
+        {/* Kept on phones rather than hidden behind nothing: the gaps tighten
+            and the separator dots drop out below `sm` so the row still fits. */}
+        <div className="flex items-center gap-2.5 sm:gap-4 md:gap-6">
+          {NAV_LINKS.map((link, index) => {
+            const isActive = activeSection === link.section;
+            return (
+              <Fragment key={link.label}>
+                {index > 0 && (
+                  <span
+                    aria-hidden
+                    className="hidden sm:block w-[3px] h-[3px] rounded-full bg-white/20"
+                  />
+                )}
+                <Link
+                  to={link.hash ? `${link.pathname}#${link.hash}` : link.pathname}
+                  className={`text-[10px] font-medium uppercase tracking-[0.1em] sm:tracking-[0.2em] whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${
+                    isActive ? 'text-white' : 'text-white/50 hover:text-white'
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              </Fragment>
+            );
+          })}
+        </div>
 
         <a
           href={`mailto:${PROFILE.email}`}
-          className="group relative rounded-full p-[2px] active:scale-[0.97] transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+          className="group inline-flex shrink-0 items-center gap-2 rounded-[20px] bg-white px-4 sm:px-6 py-2.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-black transition-[transform,background] duration-300 hover:scale-105 hover:bg-[#f0f0f0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
         >
-          <span className="absolute inset-0 rounded-full accent-gradient opacity-0 group-hover:opacity-100 transition-opacity" />
-          <span className="relative flex items-center gap-1 bg-surface rounded-full backdrop-blur-md text-text-primary text-xs sm:text-sm px-3 sm:px-4 py-1.5 sm:py-2">
-            Say hi{' '}
-            <span
-              aria-hidden
-              className="inline-block transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-            >
-              ↗
-            </span>
-          </span>
+          Say hi
+          <span
+            aria-hidden
+            className="inline-block w-[6px] h-[6px] rounded-full border border-black bg-transparent"
+          />
         </a>
       </div>
     </nav>

@@ -162,9 +162,10 @@ function setupNameReveal(source: HTMLHeadingElement, canvas: HTMLCanvasElement, 
     }
 
     // Ease the drawn position toward the real cursor too, at the same speed
-    // CursorDot trails at — otherwise the dot hiding and the reveal taking
-    // over reads as an instant snap-forward, since the dot lags behind the
-    // real cursor but the reveal was drawing at the raw, unlagged position.
+    // RingCursor trails at — otherwise the cursor hiding and the reveal
+    // taking over reads as an instant snap-forward, since the cursor lags
+    // behind the real pointer but the reveal was drawing at the raw,
+    // unlagged position.
     // Snap to the entry point the moment the cursor arrives (no lag on
     // entry itself, so there's no long chase-from-nowhere), then ease
     // continuously while hovering, and reset on exit so the next entry

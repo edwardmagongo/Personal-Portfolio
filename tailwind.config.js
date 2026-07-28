@@ -6,6 +6,11 @@ export default {
       fontFamily: {
         body: ['Inter', 'sans-serif'],
         display: ['Instrument Serif', 'serif'],
+        // Landing-page-only pair. Deliberately separate from body/display so
+        // adopting this type treatment in the hero and header leaves the rest
+        // of the site on its original fonts.
+        title: ['Italiana', 'serif'],
+        ui: ['Outfit', 'sans-serif'],
       },
       colors: {
         bg: 'hsl(var(--bg))',

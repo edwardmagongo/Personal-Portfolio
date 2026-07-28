@@ -3,7 +3,7 @@ export const PROFILE = {
   initials: 'EM',
   email: 'edwardmagongo123@gmail.com',
   github: 'https://github.com/edwardmagongo',
-  eyebrow: "PORTFOLIO '26",
+  eyebrow: "PORTFOLIO '19",
   roles: ['Engineer', 'Researcher', 'Founder', 'Explorer'],
   loadingWords: ['Engineer', 'Research', 'Explore'],
   tagline:

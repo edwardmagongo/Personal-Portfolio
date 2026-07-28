@@ -1,4 +1,4 @@
-import Admin1 from '../../assets/works/Admin1.png';
+import DiscernMatchAdmin1 from '../../assets/works/DiscernMatchAdmin1.png';
 import QIANets5 from '../../assets/works/QIANets5.jpg';
 import Medvice1 from '../../assets/works/Medvice1.jpg';
 import QIANets3 from '../../assets/works/QIANets3.jpg';
@@ -18,7 +18,7 @@ export const JOURNAL_ENTRIES: JournalEntry[] = [
   {
     slug: 'building-discern-match-inside-the-monorepo',
     title: 'Building Discern Match: Inside the Monorepo',
-    image: Admin1,
+    image: DiscernMatchAdmin1,
     readTime: '2 min read',
     date: 'Jul 3, 2026',
     repo: 'https://github.com/edwardmagongo/Discern-Match',

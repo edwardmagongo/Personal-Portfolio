@@ -2,12 +2,8 @@ import { useRef, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import LoadingScreen from '../projects-page/components/LoadingScreen';
 import Hero from '../projects-page/sections/Hero';
-import CursorDot from '../projects-page/components/CursorDot';
-import SelectedWorks from '../projects-page/sections/SelectedWorks';
-import Journal from '../projects-page/sections/Journal';
-import Explorations from '../projects-page/sections/Explorations';
-import Stats from '../projects-page/sections/Stats';
-import ContactFooter from '../projects-page/sections/ContactFooter';
+import RingCursor from '../projects-page/components/RingCursor';
+import StageSection from '../projects-page/stage/StageSection';
 
 export default function HomePage() {
   const [isLoading, setIsLoading] = useState(true);
@@ -19,12 +15,13 @@ export default function HomePage() {
         {isLoading && <LoadingScreen onComplete={() => setIsLoading(false)} />}
       </AnimatePresence>
       <Hero started={!isLoading} nameRef={nameRef} />
-      <CursorDot nameRef={nameRef} />
-      <SelectedWorks />
-      <Journal />
-      <Explorations />
-      <Stats />
-      <ContactFooter />
+      {/* One cursor for the whole page: the hero now gets the same double
+          ring the stage chapters draw, instead of the old filled dot. */}
+      <RingCursor nameRef={nameRef} />
+      {/* Work, Journal, Explorations and the closing contact/footer all play
+          as chapters over the pinned bronze stage rather than as standalone
+          sections — the page ends when the stage does. */}
+      <StageSection />
     </div>
   );
 }
