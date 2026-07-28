@@ -5,6 +5,7 @@ import { createStage } from './engine';
 import type { StageHandle } from './engine';
 import { getLenis } from '../../lib/lenis';
 import ContactForm from '../components/ContactForm';
+import { PROFILE } from '../data/profile';
 import { WORKS } from '../data/works';
 import { JOURNAL_ENTRIES } from '../data/journal';
 import { EXPLORATIONS } from '../data/explorations';
@@ -398,6 +399,10 @@ export default function StageSection() {
             Available for projects
           </div>
         </div>
+
+        <div className="stage-contact-copyright stage-reveal" style={revealDelay(2)}>
+          © {new Date().getFullYear()} {PROFILE.name}. All rights reserved.
+        </div>
       </div>
     );
   }
@@ -445,15 +450,25 @@ export default function StageSection() {
                 <p className="stage-desc">{chapter.blurb}</p>
 
                 {chapter.cta && (
-                  <a
-                    className="stage-cta stage-reveal"
-                    style={revealDelay(3)}
-                    href={chapter.cta.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {chapter.cta.label} <span aria-hidden>↗</span>
-                  </a>
+                  chapter.cta.href.startsWith('/') ? (
+                    <Link
+                      className="stage-cta stage-reveal"
+                      style={revealDelay(3)}
+                      to={chapter.cta.href}
+                    >
+                      {chapter.cta.label} <span aria-hidden>→</span>
+                    </Link>
+                  ) : (
+                    <a
+                      className="stage-cta stage-reveal"
+                      style={revealDelay(3)}
+                      href={chapter.cta.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {chapter.cta.label} <span aria-hidden>↗</span>
+                    </a>
+                  )
                 )}
               </div>
 

@@ -6,10 +6,10 @@ import { fadeUp } from '../../lib/motion';
 
 export default function ContactFooter() {
   return (
-    <footer className="relative bg-bg pt-16 md:pt-20 pb-8 md:pb-12 font-body">
+    <footer className="relative bg-bg pt-8 pb-8 md:pb-12 font-body">
       <motion.div
         {...fadeUp}
-        className="max-w-[720px] mx-auto px-6 md:px-10 lg:px-16 mb-16 md:mb-20"
+        className="max-w-[720px] mx-auto px-6 md:px-10 lg:px-16 mb-8"
       >
         <span className="block text-xs text-muted uppercase tracking-[0.3em] mb-6 text-center">
           Get in touch

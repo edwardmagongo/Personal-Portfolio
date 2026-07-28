@@ -61,6 +61,7 @@ export interface Chapter {
 }
 
 const GITHUB = 'https://github.com/edwardmagongo';
+const LINKEDIN = 'https://www.linkedin.com/in/edward-magongo';
 
 // Timing note: chapter windows are read against the *smoothed* progress, which
 // trails raw scroll by roughly 0.67s (LERP.scroll). So every window has to open
@@ -75,7 +76,7 @@ export const CHAPTERS: Chapter[] = [
     eyebrow: 'Selected Work',
     title: 'Featured \nProjects',
     blurb: "A selection of projects I've worked on, from concept to launch.",
-    cta: { label: 'View all work', href: GITHUB },
+    cta: { label: 'View all work', href: LINKEDIN },
     range: [-0.05, 0.2],
     target: 0.08,
   },
@@ -85,7 +86,7 @@ export const CHAPTERS: Chapter[] = [
     eyebrow: 'Journal',
     title: 'Recent \nThoughts',
     blurb: 'Notes from building, researching, and shipping.',
-    cta: { label: 'View all', href: GITHUB },
+    cta: { label: 'View all', href: '/journal' },
     range: [0.26, 0.44],
     target: 0.34,
   },

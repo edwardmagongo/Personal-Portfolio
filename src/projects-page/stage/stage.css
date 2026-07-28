@@ -679,6 +679,12 @@
   animation: stage-status-pulse 2s ease-out infinite;
 }
 
+.stage-contact-copyright {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.4);
+  text-align: center;
+}
+
 @keyframes stage-status-pulse {
   70% {
     box-shadow: 0 0 0 7px rgba(74, 222, 128, 0);
