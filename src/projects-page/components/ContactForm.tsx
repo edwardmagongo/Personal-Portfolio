@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { PROFILE } from '../data/profile';
+import '../stage/stage.css';
 
 /** Public form endpoint (Formspree `https://formspree.io/f/<id>`, Web3Forms
  *  `https://api.web3forms.com/submit`, or anything else accepting a JSON POST).

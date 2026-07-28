@@ -8,8 +8,6 @@ export default defineConfig({
     rolldownOptions: {
       output: {
         codeSplitting: {
-          // No catch-all node_modules group: hls.js must stay in its own
-          // lazily-loaded chunk created by the dynamic import in HlsVideo.
           groups: [
             {
               name: 'react',
