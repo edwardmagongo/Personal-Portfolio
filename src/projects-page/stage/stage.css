@@ -434,18 +434,17 @@
 /* ---------- Stats: three figures ---------- */
 /* ---------- Contact chapter (closing) ---------- */
 /* Stretches to fill the chapter's content box rather than sitting centred
-   inside it. That box is exactly what the story rail is measured against
-   (`--rail-top` / `--rail-height`), so the contact block spans the same band
-   as the rail: card top meets the first dash, footer bottom the last. */
+   inside it. Sized from its own chapter's intro bottom down to its own
+   padding edge (`--contact-top` / `--contact-height`, measured in
+   StageSection) — not the shared `--rail-*` vars, since those are pinned to
+   chapter one's intro height and the contact intro (no CTA button) resolves
+   to a different height, which used to throw the gap above the card out of
+   step with every other chapter and could leave the card too short for its
+   own fields. */
 .stage-contact {
-  /* Pinned to the rail's own geometry rather than to this chapter's content
-     row. The rail is measured from the *first* chapter's content box, and
-     each chapter's intro is a different height, so staying in flow would
-     leave the card a intro's-worth out of alignment. Containing block is the
-     chapter's padding box, which matches the stage. */
   position: absolute;
-  top: var(--rail-top, 0px);
-  height: var(--rail-height, auto);
+  top: var(--contact-top, 0px);
+  height: var(--contact-height, auto);
   left: var(--chapter-pad-left);
   right: var(--chapter-pad-right);
   display: flex;

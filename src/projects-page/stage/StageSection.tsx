@@ -149,8 +149,8 @@ export default function StageSection() {
 
     /** Pins the rail to the content grid's vertical extent — the first card's
      *  top edge to the last card's bottom. Every chapter shares one rail, so
-     *  the first chapter's grid is the reference; its intro is the tallest, so
-     *  the rail never overruns a shorter chapter's content. */
+     *  the first chapter's grid is the reference; its intro is usually the
+     *  tallest, so the rail normally clears every other chapter's content. */
     function syncRailToContent() {
       const reference = stageEl!.querySelector<HTMLElement>(
         `[data-chapter="${CHAPTERS[0].id}"] .stage-chapter-content`
@@ -166,10 +166,46 @@ export default function StageSection() {
       stageEl!.style.setProperty('--rail-transform', 'none');
     }
 
+    /** The contact card (`.stage-contact`) used to borrow the rail's
+     *  chapter-1-derived geometry for its own box. That broke down wherever
+     *  the contact chapter's own intro (no CTA button) resolved to a
+     *  different height than chapter 1's: the gap above the card went out of
+     *  step with the matching gap on other chapters, and on short/narrow
+     *  viewports the card could end up shorter than its own fields need,
+     *  overlapping the submit row. Sizing it from its own chapter's intro
+     *  bottom down to the chapter's own padding edge keeps the above-card gap
+     *  consistent with every other chapter and gives the card all the room
+     *  its own chapter actually has to offer. */
+    function syncContactCard() {
+      const contactChapter = stageEl!.querySelector<HTMLElement>(
+        '[data-chapter="contact"]'
+      );
+      const contactIntro = contactChapter?.querySelector<HTMLElement>(
+        '.stage-chapter-intro'
+      );
+      if (!contactChapter || !contactIntro) return;
+
+      const stageBox = stageEl!.getBoundingClientRect();
+      const chapterBox = contactChapter.getBoundingClientRect();
+      const introBox = contactIntro.getBoundingClientRect();
+      if (chapterBox.height <= 0) return;
+
+      const chapterStyle = getComputedStyle(contactChapter);
+      const rowGap = parseFloat(chapterStyle.rowGap) || 0;
+      const paddingBottom = parseFloat(chapterStyle.paddingBottom) || 0;
+
+      const top = introBox.bottom - stageBox.top + rowGap;
+      const bottom = chapterBox.bottom - stageBox.top - paddingBottom;
+
+      stageEl!.style.setProperty('--contact-top', `${top}px`);
+      stageEl!.style.setProperty('--contact-height', `${Math.max(0, bottom - top)}px`);
+    }
+
     stage.resize(stageEl.clientWidth, stageEl.clientHeight);
     stage.setProgress(readProgress());
     paintOverlay(readProgress());
     syncRailToContent();
+    syncContactCard();
 
     scrollToProgress.current = (progress: number) => {
       const scrollable = section.offsetHeight - window.innerHeight;
@@ -199,12 +235,18 @@ export default function StageSection() {
       // Breakpoints move the padding and re-wrap the intro, so the content
       // grid's extent has to be re-read alongside the canvas.
       syncRailToContent();
+      syncContactCard();
     });
     resizeObserver.observe(stageEl);
 
     // Web fonts land after first paint and change the intro's height, which
     // shifts where the content grid starts.
-    document.fonts?.ready.then(syncRailToContent).catch(() => {});
+    document.fonts?.ready
+      .then(() => {
+        syncRailToContent();
+        syncContactCard();
+      })
+      .catch(() => {});
 
     // Only burn frames while the section is on screen; the hero above and the
     // footer below should scroll at full speed.
