@@ -3,10 +3,15 @@ import { useEffect, useRef } from 'react';
 import type { RefObject } from 'react';
 import { getSpotlightRadius, resolveColorToken } from '../lib/cursorReveal';
 
-const RADIUS_GROW_EASE_FACTOR = 0.08;
-const RADIUS_SHRINK_EASE_FACTOR = 0.035;
+const RADIUS_TRANSITION_MS = 650;
 const POSITION_EASE_FACTOR = 0.12;
-const MIN_VISIBLE_RADIUS_RATIO = 0.15;
+
+/** Decelerating curve for the radius tween — fast at first, settling in
+ *  smoothly, but unlike a proportional lerp it actually reaches 0 (or the
+ *  full radius) at a fixed, predictable time instead of creeping forever. */
+function easeOutCubic(t: number) {
+  return 1 - (1 - t) ** 3;
+}
 
 interface NameRevealCanvasProps {
   sourceRef: RefObject<HTMLHeadingElement>;
@@ -51,6 +56,10 @@ function setupNameReveal(source: HTMLHeadingElement, canvas: HTMLCanvasElement, 
   let height = 0;
   let radius = 0;
   let displayRadius = 0;
+  let radiusTweenFrom = 0;
+  let radiusTweenTo = 0;
+  let radiusTweenStart = 0;
+  let radiusTweenTarget = 0;
   let displayX = 0;
   let displayY = 0;
   let hasDisplayPos = false;
@@ -59,7 +68,7 @@ function setupNameReveal(source: HTMLHeadingElement, canvas: HTMLCanvasElement, 
   let running = false;
   let disposed = false;
 
-  const pointer = { x: 0, y: 0, has: false };
+  const pointer = { has: false };
   let lastClientX = 0;
   let lastClientY = 0;
   let hasClientPos = false;
@@ -128,58 +137,59 @@ function setupNameReveal(source: HTMLHeadingElement, canvas: HTMLCanvasElement, 
     // position — this is what keeps the reveal correct across scroll (Lenis
     // doesn't fire native scroll events, so there's nothing else to hook)
     // and lets the loop self-idle: once this resolves to "not over the
-    // heading", the caller stops scheduling further frames.
+    // heading" and the disc has fully shrunk, the caller stops scheduling
+    // further frames.
+    let localX = 0;
+    let localY = 0;
     if (hasClientPos) {
       const rect = source.getBoundingClientRect();
-      const x = lastClientX - rect.left;
-      const y = lastClientY - rect.top;
-      const inside = x >= 0 && x <= rectWidth && y >= 0 && y <= rectHeight;
-      pointer.has = inside;
-      if (inside) {
-        pointer.x = x;
-        pointer.y = y;
-      }
+      localX = lastClientX - rect.left;
+      localY = lastClientY - rect.top;
+      pointer.has = localX >= 0 && localX <= rectWidth && localY >= 0 && localY <= rectHeight;
     } else {
       pointer.has = false;
     }
 
-    // Ease the disc's radius toward its target (full size while hovering,
-    // zero once not) instead of snapping instantly, so entering/leaving the
-    // heading reads as a smooth grow/shrink rather than a hard pop. Shrink
-    // eases slower than grow — leaving reads as a lingering fade rather
-    // than mirroring the entrance at the same speed.
+    // Tween the disc's radius to its target — full size while hovering, zero
+    // once not — over a fixed duration with the same curve both ways, so
+    // leaving plays as the exact mirror of entering. A proportional lerp
+    // (ease toward target by a fraction of the remaining distance every
+    // frame) looks smooth at first but its per-frame movement shrinks along
+    // with the remaining distance, so it visibly stalls just before the end
+    // — a timed tween instead moves a consistent, decelerating amount every
+    // frame and actually arrives, rather than crawling asymptotically.
     const targetRadius = pointer.has ? radius : 0;
-    const radiusEaseFactor = pointer.has ? RADIUS_GROW_EASE_FACTOR : RADIUS_SHRINK_EASE_FACTOR;
-    displayRadius += (targetRadius - displayRadius) * radiusEaseFactor;
-
-    // The shrink above is an asymptotic ease — left alone it drags out an
-    // imperceptibly slow tail where a small "leftover dot" lingers at the
-    // exit point for a couple of seconds before finally reaching zero. Once
-    // it's shrunk below a small, barely-visible size, snap the rest of the
-    // way to zero instead of letting it hang around.
-    if (!pointer.has && displayRadius < radius * MIN_VISIBLE_RADIUS_RATIO) {
-      displayRadius = 0;
+    if (targetRadius !== radiusTweenTarget) {
+      radiusTweenFrom = displayRadius;
+      radiusTweenTo = targetRadius;
+      radiusTweenStart = performance.now();
+      radiusTweenTarget = targetRadius;
     }
+    const tweenProgress = Math.min(
+      1,
+      (performance.now() - radiusTweenStart) / RADIUS_TRANSITION_MS
+    );
+    displayRadius =
+      radiusTweenFrom + (radiusTweenTo - radiusTweenFrom) * easeOutCubic(tweenProgress);
 
-    // Ease the drawn position toward the real cursor too, at the same speed
-    // RingCursor trails at — otherwise the cursor hiding and the reveal
-    // taking over reads as an instant snap-forward, since the cursor lags
-    // behind the real pointer but the reveal was drawing at the raw,
-    // unlagged position.
-    // Snap to the entry point the moment the cursor arrives (no lag on
-    // entry itself, so there's no long chase-from-nowhere), then ease
-    // continuously while hovering, and reset on exit so the next entry
-    // starts fresh rather than resuming from a stale position.
-    if (pointer.has) {
-      if (!hasDisplayPos) {
-        displayX = pointer.x;
-        displayY = pointer.y;
+    // Ease the drawn position toward the real cursor continuously — not just
+    // while hovering. Freezing it the moment the pointer left the heading
+    // was what made the shrinking disc read as a dot abandoned on the name
+    // rather than shrinking into the cursor, which has already moved on.
+    // Snap on a fresh entry so there's no long chase-from-nowhere, then keep
+    // chasing the live pointer the whole time — hovering or not — until the
+    // disc is fully hidden again.
+    if (hasClientPos) {
+      if (!hasDisplayPos && pointer.has) {
+        displayX = localX;
+        displayY = localY;
         hasDisplayPos = true;
-      } else {
-        displayX += (pointer.x - displayX) * POSITION_EASE_FACTOR;
-        displayY += (pointer.y - displayY) * POSITION_EASE_FACTOR;
+      } else if (hasDisplayPos) {
+        displayX += (localX - displayX) * POSITION_EASE_FACTOR;
+        displayY += (localY - displayY) * POSITION_EASE_FACTOR;
       }
-    } else {
+    }
+    if (!pointer.has && displayRadius === 0) {
       hasDisplayPos = false;
     }
 
