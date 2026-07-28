@@ -453,6 +453,22 @@
   min-height: 0;
 }
 
+/* The contact chapter sits lower than the other chapters' padding would
+   allow — its bottom edge matches the footer's own bottom padding on the
+   journal pages (`pb-8`/`md:pb-12`) rather than the shared `--chapter-pad`
+   used by every other chapter. Read by `syncContactCard` in place of the
+   chapter's own padding-bottom; the extra room goes straight to the form via
+   its existing `flex: 1`. */
+.stage-chapter-contact {
+  --contact-pad-bottom: 48px;
+}
+
+@media (max-width: 767px) {
+  .stage-chapter-contact {
+    --contact-pad-bottom: 32px;
+  }
+}
+
 .stage-contact-form-wrap {
   flex: 1;
   min-height: 0;

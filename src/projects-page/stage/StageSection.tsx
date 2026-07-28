@@ -193,7 +193,12 @@ export default function StageSection() {
 
       const chapterStyle = getComputedStyle(contactChapter);
       const rowGap = parseFloat(chapterStyle.rowGap) || 0;
-      const paddingBottom = parseFloat(chapterStyle.paddingBottom) || 0;
+      const contactPadBottom = parseFloat(
+        chapterStyle.getPropertyValue('--contact-pad-bottom')
+      );
+      const paddingBottom = Number.isFinite(contactPadBottom)
+        ? contactPadBottom
+        : parseFloat(chapterStyle.paddingBottom) || 0;
 
       const top = introBox.bottom - stageBox.top + rowGap;
       const bottom = chapterBox.bottom - stageBox.top - paddingBottom;
