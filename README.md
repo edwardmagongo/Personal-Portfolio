@@ -36,7 +36,7 @@ cd Personal-Portfolio
 npm install
 ```
 
-No environment variables or `.env` file are required — the app has no external API calls or secrets.
+The contact form posts to `api/contact.ts`, a Vercel serverless function that sends mail via [Resend](https://resend.com). Copy `.env.example` to `.env` and fill in `RESEND_API_KEY` to test it locally — but note `npm run dev` (Vite) doesn't run serverless functions, so use `vercel dev` instead when testing the form. In production these are set as Environment Variables on the Vercel project, not in a committed `.env` file.
 
 **Local workflow**:
 

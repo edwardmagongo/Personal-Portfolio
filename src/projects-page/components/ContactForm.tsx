@@ -3,15 +3,6 @@ import type { FormEvent } from 'react';
 import { PROFILE } from '../data/profile';
 import '../stage/stage.css';
 
-/** Public form endpoint (Formspree `https://formspree.io/f/<id>`, Web3Forms
- *  `https://api.web3forms.com/submit`, or anything else accepting a JSON POST).
- *  Deliberately a *public* identifier: this is a static site, so anything in
- *  here ships to the browser. Never put a secret API key in this variable. */
-const ENDPOINT = import.meta.env.VITE_CONTACT_ENDPOINT as string | undefined;
-
-/** Web3Forms needs its access key in the body; harmless for other providers. */
-const ACCESS_KEY = import.meta.env.VITE_CONTACT_ACCESS_KEY as string | undefined;
-
 type Status = 'idle' | 'submitting' | 'success' | 'error';
 
 export default function ContactForm() {
@@ -28,24 +19,15 @@ export default function ContactForm() {
       setStatus('success');
       return;
     }
-    delete data._gotcha;
-
-    if (!ENDPOINT) {
-      setStatus('error');
-      setError('Form endpoint not configured.');
-      return;
-    }
 
     setStatus('submitting');
     setError(null);
 
     try {
-      const response = await fetch(ENDPOINT, {
+      const response = await fetch('/api/contact', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(
-          ACCESS_KEY ? { ...data, access_key: ACCESS_KEY } : data
-        ),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
       });
 
       if (!response.ok) throw new Error(`Request failed (${response.status})`);
@@ -135,17 +117,8 @@ export default function ContactForm() {
 
       {status === 'error' && (
         <p className="stage-contact-error" role="alert">
-          {error === 'Form endpoint not configured.' ? (
-            <>
-              Form isn’t connected yet — email{' '}
-              <a href={`mailto:${PROFILE.email}`}>{PROFILE.email}</a> instead.
-            </>
-          ) : (
-            <>
-              Couldn’t send ({error}). Email{' '}
-              <a href={`mailto:${PROFILE.email}`}>{PROFILE.email}</a> instead.
-            </>
-          )}
+          Couldn’t send ({error}). Email{' '}
+          <a href={`mailto:${PROFILE.email}`}>{PROFILE.email}</a> instead.
         </p>
       )}
     </form>
