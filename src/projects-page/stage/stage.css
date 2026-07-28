@@ -486,13 +486,23 @@
   border-radius: 20px;
   background: rgba(10, 10, 10, 0.55);
   backdrop-filter: blur(6px);
+  /* On short viewports the card's allotted height can land under what the
+     fields need at their own min-heights below. Without this, the message
+     field's `min-height: 0` let flex-shrink squash it past its textarea's
+     floor, and the textarea — which won't shrink past its own min-height —
+     overflowed on top of the send button instead of pushing it down. Letting
+     the card scroll internally keeps every field's full min size intact and
+     turns the overlap into a scroll instead. */
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 /* The message field is the only direct-child field (name/email live in the
-   row above), so it takes the slack as the card grows. */
+   row above), so it takes the slack as the card grows. No `min-height: 0`
+   here — it needs to hold at least its label + textarea's own min-height so
+   the fields below it never get squeezed underneath. */
 .stage-contact-form > .stage-field {
   flex: 1;
-  min-height: 0;
 }
 
 .stage-field-row {
