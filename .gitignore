@@ -20,6 +20,12 @@ dist-ssr
 # Git worktrees
 .worktrees
 
+# Claude Code local config
+.claude/
+
+# Internal planning docs
+docs/superpowers/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

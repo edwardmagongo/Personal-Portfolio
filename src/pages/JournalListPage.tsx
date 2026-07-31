@@ -27,7 +27,7 @@ export default function JournalListPage() {
               to="/"
               className="font-ui inline-flex items-center gap-2 text-[11px] font-semibold text-white/60 uppercase tracking-[0.35em] hover:text-white transition-colors mb-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 rounded-sm"
             >
-              ← Home
+              ←︎ Home
             </Link>
 
             <div className="font-ui inline-flex items-center gap-3 text-[11px] font-semibold text-white/60 uppercase tracking-[0.35em] mb-6">
@@ -76,7 +76,7 @@ export default function JournalListPage() {
                   aria-hidden
                   className="hidden sm:inline-flex items-center justify-center w-10 h-10 rounded-full border border-white/20 text-white/60 flex-none transition-all duration-300 group-hover:border-white group-hover:text-white group-hover:translate-x-1"
                 >
-                  →
+                  →︎
                 </span>
               </Link>
             ))}

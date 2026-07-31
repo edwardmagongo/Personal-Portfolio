@@ -66,7 +66,7 @@ export default function JournalEntryPage() {
               to="/#journal"
               className="font-ui inline-flex items-center gap-2 text-[11px] font-semibold text-white/60 uppercase tracking-[0.35em] hover:text-white transition-colors mb-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 rounded-sm"
             >
-              ← Journal
+              ←︎ Journal
             </Link>
 
             <h1 className="font-title text-3xl md:text-5xl lg:text-6xl leading-[1.05] tracking-[1px] text-[#fff6ed] mb-6">
@@ -118,7 +118,7 @@ export default function JournalEntryPage() {
                     rel="noopener noreferrer"
                     className="text-[#fff6ed] underline underline-offset-4 decoration-stroke hover:decoration-[#fff6ed] transition-colors"
                   >
-                    View the repo ↗
+                    View the repo ↗︎
                   </a>
                 </p>
               )}
