@@ -1,7 +1,7 @@
 import DiscernMatchAdmin1 from '../../assets/works/DiscernMatchAdmin1.png';
 import QIANets5 from '../../assets/works/QIANets5.jpg';
 import Medvice1 from '../../assets/works/Medvice1.jpg';
-import QIANets3 from '../../assets/works/QIANets3.jpg';
+import CIFAR10Project1 from '../../assets/works/CIFAR10Project1.jpg';
 
 export interface JournalEntry {
   slug: string;
@@ -59,7 +59,7 @@ export const JOURNAL_ENTRIES: JournalEntry[] = [
   {
     slug: 'training-a-cnn-on-cifar-10-end-to-end',
     title: 'Training a CNN on CIFAR-10, End to End',
-    image: QIANets3,
+    image: CIFAR10Project1,
     readTime: '1 min read',
     date: 'Sep 25, 2024',
     repo: 'https://github.com/edwardmagongo/Model-cifar10-image-classification-edwardmagongo',
