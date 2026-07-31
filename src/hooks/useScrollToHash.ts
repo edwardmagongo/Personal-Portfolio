@@ -29,12 +29,16 @@ export function useScrollToHash() {
     // its loading-screen intro and Hero's entrance timeline, both of which
     // can interrupt an in-flight Lenis scroll started right on mount. That
     // sequence finishes around ~2.6s, so this retry re-asserts the target
-    // once it's done — a no-op if the first attempt already landed.
-    const retry = setTimeout(scrollToTarget, 2900);
+    // once it's done — a no-op if the first attempt already landed. Scoped
+    // to "/" since other routes have no such intro to fight; applying it
+    // everywhere used to snap the journal pages back to top if the user
+    // scrolled within that window.
+    const retry =
+      location.pathname === '/' ? setTimeout(scrollToTarget, 2900) : undefined;
 
     return () => {
       cancelAnimationFrame(frame);
-      clearTimeout(retry);
+      if (retry) clearTimeout(retry);
     };
   }, [location.pathname, location.hash]);
 }
