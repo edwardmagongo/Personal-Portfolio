@@ -382,31 +382,33 @@ export default function StageSection() {
           <ContactForm />
         </div>
 
-        <div
-          className="stage-contact-footer stage-reveal"
-          style={revealDelay(1)}
-        >
-          <div className="stage-contact-socials">
-            {SOCIAL_LINKS.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {link.label}
-              </a>
-            ))}
+        <div className="stage-contact-bottom">
+          <div
+            className="stage-contact-footer stage-reveal"
+            style={revealDelay(1)}
+          >
+            <div className="stage-contact-socials">
+              {SOCIAL_LINKS.map((link) => (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {link.label}
+                </a>
+              ))}
+            </div>
+
+            <div className="stage-contact-status">
+              <span className="stage-status-dot" aria-hidden />
+              Available for projects
+            </div>
           </div>
 
-          <div className="stage-contact-status">
-            <span className="stage-status-dot" aria-hidden />
-            Available for projects
+          <div className="stage-contact-copyright stage-reveal" style={revealDelay(2)}>
+            © {new Date().getFullYear()} {PROFILE.name}. All rights reserved.
           </div>
-        </div>
-
-        <div className="stage-contact-copyright stage-reveal" style={revealDelay(2)}>
-          © {new Date().getFullYear()} {PROFILE.name}. All rights reserved.
         </div>
       </div>
     );
@@ -461,7 +463,7 @@ export default function StageSection() {
                       style={revealDelay(3)}
                       to={chapter.cta.href}
                     >
-                      {chapter.cta.label} <span aria-hidden>→</span>
+                      {chapter.cta.label} <span aria-hidden>→︎</span>
                     </Link>
                   ) : (
                     <a
@@ -471,7 +473,7 @@ export default function StageSection() {
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      {chapter.cta.label} <span aria-hidden>↗</span>
+                      {chapter.cta.label} <span aria-hidden>↗︎</span>
                     </a>
                   )
                 )}

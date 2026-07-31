@@ -463,6 +463,18 @@
   --contact-pad-bottom: 48px;
 }
 
+/* The closing chapter's title/blurb don't need the breathing room the other
+   chapters get from padding-top and gap scaling up with viewport width —
+   pinning it to the same tight start point phones already use (rather than
+   the shared `.stage-chapter` breakpoint cascade) hands the form the extra
+   room instead. Two classes on the selector so this outweighs the later
+   `.stage-chapter { padding, gap }` media-query rules below despite coming
+   first in the file. */
+.stage-chapter.stage-chapter-contact {
+  padding-top: 76px;
+  gap: 18px;
+}
+
 @media (max-width: 767px) {
   .stage-chapter-contact {
     --contact-pad-bottom: 32px;
@@ -662,19 +674,31 @@
   color: rgba(255, 255, 255, 0.65);
 }
 
-.stage-contact-footer {
-  display: flex;
+/* Wraps the socials/status row and the copyright line so the three pieces
+   can spread across one baseline — socials left, copyright truly centred,
+   status right — on wider screens, while still stacking as the original two
+   grouped blocks — unchanged — on phones. `.stage-contact-footer` drops out
+   of the box model here (`display: contents`) so its two children become
+   grid items in their own right, placed by column below; the mobile query
+   puts it back to being a real flex box so it can regroup them. */
+.stage-contact-bottom {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
   gap: 16px;
-  flex-wrap: wrap;
   padding-top: 16px;
+}
+
+.stage-contact-footer {
+  display: contents;
 }
 
 .stage-contact-socials {
   display: flex;
   align-items: center;
   gap: 20px;
+  grid-column: 1;
+  justify-self: start;
 }
 
 .stage-contact-socials a {
@@ -694,6 +718,8 @@
   gap: 8px;
   font-size: 12px;
   color: rgba(255, 255, 255, 0.55);
+  grid-column: 3;
+  justify-self: end;
 }
 
 .stage-status-dot {
@@ -709,6 +735,8 @@
   font-size: 11px;
   color: rgba(255, 255, 255, 0.4);
   text-align: center;
+  grid-column: 2;
+  justify-self: center;
 }
 
 @keyframes stage-status-pulse {
@@ -969,10 +997,26 @@
     min-height: 72px;
   }
 
-  .stage-contact-footer {
+  .stage-contact-bottom {
+    display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
+    padding-top: 0;
+  }
+
+  .stage-contact-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     gap: 10px;
+    padding-top: 16px;
+  }
+
+  .stage-contact-socials,
+  .stage-contact-status,
+  .stage-contact-copyright {
+    grid-column: auto;
+    justify-self: auto;
   }
 
   .stage-journal-list {
