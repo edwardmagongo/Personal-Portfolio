@@ -62,4 +62,4 @@ Hosted on [Vercel](https://vercel.com), auto-deploying from the `main` branch of
 - Pushes to other branches / pull requests get their own preview deployment URLs.
 - `npm run build` runs `tsc -b` first, so a type error fails the Vercel build before `vite build` even starts.
 
-**Note**: The `legacy-site` branch holds the previous static HTML/CSS/JS version of this portfolio, kept for reference — it is not deployed.
+**Note**: The [`legacy-site`](https://github.com/edwardmagongo/Personal-Portfolio/tree/legacy-site) branch holds the previous static HTML/CSS/JS version of this portfolio, kept for reference — it is not deployed.
