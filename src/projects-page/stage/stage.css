@@ -965,15 +965,10 @@
     gap: 8px;
   }
 
-  /* Two columns turns these landscape screenshots into portrait crops that
-     slice words in half. One full-width column per project keeps them
-     roughly 2.5:1 — the shape they were captured in. */
-  .stage-work-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  /* Six thumbnails across three columns are ~100px wide — below a comfortable
-     tap target. Two columns trades a little height for usable tiles. */
+  /* Same two-column tile grid as Explorations, so the two sections read as
+     one consistent pattern on a phone instead of switching layouts between
+     chapters. */
+  .stage-work-grid,
   .stage-expl-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
