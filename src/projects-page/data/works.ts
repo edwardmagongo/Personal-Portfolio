@@ -1,7 +1,7 @@
 import DiscernMatch1 from '../../assets/works/DiscernMatch1.jpg';
 import QIANets1 from '../../assets/works/QIANets1.jpg';
 import Medvice2 from '../../assets/works/Medvice2.jpg';
-import QIANets4 from '../../assets/works/QIANets4.jpg';
+import LedgerAPI1 from '../../assets/works/LedgerAPI1.png';
 
 export interface Work {
   title: string;
@@ -33,9 +33,10 @@ export const WORKS: Work[] = [
     aspect: 'aspect-[16/10]',
   },
   {
-    title: 'Quantum Compression',
-    image: QIANets4,
+    title: 'LedgerAPI',
+    image: LedgerAPI1,
     span: 'md:col-span-5',
     aspect: 'aspect-[4/5]',
+    url: 'https://github.com/edwardmagongo/LedgerAPI',
   },
 ];

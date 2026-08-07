@@ -2,6 +2,7 @@ import DiscernMatchAdmin1 from '../../assets/works/DiscernMatchAdmin1.png';
 import QIANets5 from '../../assets/works/QIANets5.jpg';
 import Medvice1 from '../../assets/works/Medvice1.jpg';
 import CIFAR10Project1 from '../../assets/works/CIFAR10Project1.jpg';
+import LedgerAPI1 from '../../assets/works/LedgerAPI1.png';
 
 export interface JournalEntry {
   slug: string;
@@ -15,6 +16,21 @@ export interface JournalEntry {
 }
 
 export const JOURNAL_ENTRIES: JournalEntry[] = [
+  {
+    slug: 'building-a-concurrency-safe-banking-ledger-api',
+    title: 'LedgerAPI: A Banking Ledger That Proves Its Own Correctness',
+    image: LedgerAPI1,
+    readTime: '2 min read',
+    date: 'Aug 7, 2026',
+    repo: 'https://github.com/edwardmagongo/LedgerAPI',
+    body: [
+      "LedgerAPI is a banking ledger REST API in Spring Boot — accounts, deposits, withdrawals, and account-to-account transfers. The CRUD isn't the point; the point is that concurrent transfers against the same account provably cannot corrupt a balance, backed by tests that were confirmed to fail when the safeguard is removed.",
+      "The stack is Java 21, Spring Boot 3.5, Spring Data JPA, Spring Security with JWT, and PostgreSQL 16 with Flyway owning the schema — Hibernate runs with ddl-auto=validate and refuses to start if the entities and migrations disagree. Controllers stay thin and delegate to services; JPA entities never cross the controller boundary, every response is a DTO.",
+      "Two transfers hitting the same account at once can both read the same balance, both compute the same subtraction, and both write the same result — one debit silently vanishes. LedgerAPI prevents that with optimistic locking: a @Version column on Account, plus a bounded retry loop with full-jitter backoff that lives outside the transaction boundary, in a separate bean from the single-attempt executor it retries. That structural split matters — get it wrong and either the lock failure surfaces too late to catch, or the retry silently bypasses Spring's transactional proxy entirely.",
+      "145 automated tests back it up, including a dedicated concurrency suite that hammers a single account with real thread contention rather than mocked-away races — 20 threads transferring out of one account, 20 sources fanning into one destination, concurrent overdraft attempts where exactly the affordable number succeed. Every money-moving endpoint also accepts an idempotency key, fingerprinted and enforced by a database unique constraint, so a client that times out can retry safely without double-moving money.",
+      "It's deployed for real: Terraform provisions ECS Fargate, RDS, and an ALB on AWS, and GitHub Actions tests, builds, and rolls out every push to main using OIDC federation — no long-lived AWS credentials in the repo.",
+    ],
+  },
   {
     slug: 'building-discern-match-inside-the-monorepo',
     title: 'Building Discern Match: Inside the Monorepo',
