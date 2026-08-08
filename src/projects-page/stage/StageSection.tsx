@@ -330,7 +330,7 @@ export default function StageSection() {
     if (chapter.id === 'journal') {
       return (
         <div className="stage-journal-list">
-          {JOURNAL_ENTRIES.map((entry, i) => (
+          {JOURNAL_ENTRIES.slice(0, 4).map((entry, i) => (
             <Link
               key={entry.slug}
               to={`/journal/${entry.slug}`}

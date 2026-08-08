@@ -31,6 +31,7 @@ export const WORKS: Work[] = [
     image: Medvice2,
     span: 'md:col-span-7',
     aspect: 'aspect-[16/10]',
+    url: 'https://docs.google.com/presentation/d/1QXucRuau1wYknruCtVuosFRUOjqRr5wQWOufbL7O0DU/edit?slide=id.p#slide=id.p',
   },
   {
     title: 'LedgerAPI',
