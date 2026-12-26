@@ -115,7 +115,6 @@ export const CHAPTERS: Chapter[] = [
 export const SOCIAL_LINKS: { label: string; href: string }[] = [
   { label: 'GitHub', href: GITHUB },
   { label: 'LinkedIn', href: '#' },
-  { label: 'Twitter', href: '#' },
 ];
 
 /** Per-character stagger on the title blur-up, in seconds. */
