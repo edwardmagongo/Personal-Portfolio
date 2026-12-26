@@ -11,20 +11,25 @@ function escapeHtml(value: string): string {
     .replace(/'/g, '&#39;');
 }
 
+function isFilled(value: unknown): value is string {
+  return typeof value === 'string' && value.trim() !== '';
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'Method not allowed.' });
   }
 
-  const { name, email, message, _gotcha } = (req.body ?? {}) as Record<string, string>;
+  const { name, email, message, _gotcha } = (req.body ?? {}) as Record<string, unknown>;
 
   // Bots fill hidden fields; humans don't. Pretend success without sending.
   if (_gotcha) {
     return res.status(200).json({ ok: true });
   }
 
-  if (!name?.trim() || !email?.trim() || !message?.trim()) {
+  // The body is untrusted JSON, so a field can be any type, not just a string.
+  if (!isFilled(name) || !isFilled(email) || !isFilled(message)) {
     return res.status(400).json({ error: 'Missing required fields.' });
   }
 
