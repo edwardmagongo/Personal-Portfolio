@@ -114,7 +114,7 @@ export const CHAPTERS: Chapter[] = [
 /** Shown beneath the contact form in the closing chapter. */
 export const SOCIAL_LINKS: { label: string; href: string }[] = [
   { label: 'GitHub', href: GITHUB },
-  { label: 'LinkedIn', href: '#' },
+  { label: 'LinkedIn', href: LINKEDIN },
 ];
 
 /** Per-character stagger on the title blur-up, in seconds. */
